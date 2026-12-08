@@ -195,15 +195,24 @@ export class BoidsToy extends Toy {
         if (widthPx === this.#widthPx && heightPx === this.#heightPx && pixelRatio === this.#pixelRatio) return;
 
         const isFirstSize = this.#boids.length === 0;
+        const scaleX = this.#widthPx ? widthPx / this.#widthPx : 1;
+        const scaleY = this.#heightPx ? heightPx / this.#heightPx : 1;
         this.#widthPx = widthPx;
         this.#heightPx = heightPx;
         this.#pixelRatio = pixelRatio;
         this.#canvas.width = Math.round(widthPx * pixelRatio);
         this.#canvas.height = Math.round(heightPx * pixelRatio);
 
-        // Keep the existing flock on a resize, folded into the new bounds.
-        if (isFirstSize) this.#createFlock();
-        else for (const boid of this.#boids) boid.position.wrap(widthPx, heightPx);
+        // Keep the existing flock on a resize, stretched to the new bounds
+        // so a panel that suddenly doubles in width doesn't leave the whole
+        // flock bunched up on one side.
+        if (isFirstSize) {
+            this.#createFlock();
+            return;
+        }
+        for (const boid of this.#boids) {
+            boid.position.set(boid.position.x * scaleX, boid.position.y * scaleY).wrap(widthPx, heightPx);
+        }
     }
 
     /** @override */
