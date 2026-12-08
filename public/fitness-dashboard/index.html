@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Fitness Dashboard: rules first, AI second · horderns.com</title>
+    <meta name="description" content="Garmin, Withings and JEFIT data in one place, with a rules engine that controls my training plan and Claude explaining what it decided." />
+    <meta property="og:title" content="Fitness Dashboard: rules first, AI second" />
+    <meta property="og:description" content="Garmin, Withings and JEFIT data in one place, with a rules engine that controls my training plan and Claude explaining what it decided." />
+    <meta property="og:url" content="https://horderns.com/fitness-dashboard/" />
+    <meta property="og:type" content="article" />
+    <link rel="canonical" href="https://horderns.com/fitness-dashboard/" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Inter:wght@300;400&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="/css/tokens.css?v=3">
+    <link rel="stylesheet" href="/css/base.css?v=3">
+    <link rel="stylesheet" href="/css/article.css?v=3">
+</head>
+<body>
+<div class="page">
+
+    <a class="back" href="/">&larr; horderns.com</a>
+
+    <header>
+        <span class="kicker">Side project · 2026</span>
+        <h1>Fitness Dashboard<span class="dot">.</span></h1>
+        <p class="lede">I track my running with Garmin, gym sessions with JEFIT and weight with Withings. Everything lived in separate apps, and I wanted to see how it fitted together, so I built my own dashboard.</p>
+    </header>
+
+    <article>
+        <p class="project-links"><a class="inline-link" href="https://fitness.horderns.com" target="_blank" rel="noopener">See it live</a> <a class="inline-link" href="https://github.com/Hordern/fitness-dashboard" target="_blank" rel="noopener">Read the code</a></p>
+        <figure class="shot">
+            <img src="/images/fitness-overview.webp" width="1360" height="864" alt="The dashboard: readiness, heart rate variability, resting heart rate and training load, with the next run and next gym workout below.">
+            <figcaption>The main page, with real data.</figcaption>
+        </figure>
+        <section>
+            <h2>Getting the data in</h2>
+            <p>It pulls from all three platforms into PostgreSQL five times a day. Each sync is logged, and if one source is down the others still run.</p>
+            <p>Garmin was the tricky one. Its data fields aren't fully documented, and logging in from a cloud server proved problematic. I used a Python client just for Garmin, and Node.js handles everything else.</p>
+        </section>
+        <section>
+            <h2>Rules first, AI second</h2>
+            <p>I wanted to experiment with AI coaching, but I wasn't comfortable letting a model make unrestricted changes to my training. So code decides and the model explains.</p>
+            <ul>
+                <li>A rules engine checks recovery, adherence and progression, following a written spec.</li>
+                <li>Claude reviews each run and gym session and explains the decisions. It can't change training volumes.</li>
+                <li>For a new training block, I talk through the options with Claude, the engine works out the plan, and nothing changes until I approve it.</li>
+                <li>Every change to the plan is logged, with who made it and why.</li>
+            </ul>
+        </section>
+        <figure class="shot">
+            <img src="/images/fitness-coach.webp" width="1360" height="638" loading="lazy" alt="A coach note listing what happened since the last note, recovery numbers, a flag about missed runs and the action the rules engine took.">
+            <figcaption>The nightly note. "Engine action" is the code's decision. Claude is explaining it.</figcaption>
+        </figure>
+        <section>
+            <h2>More than summary numbers</h2>
+            <p>For a run, the coach sees laps, heart rate zones, heart rate drift, running form and the weather. For a gym session, it sees every set, the rest times and how it compares with the plan and the last few attempts. When every set reaches the top of its rep range, the engine raises the weight for next time.</p>
+        </section>
+        <figure class="shot">
+            <img src="/images/fitness-lifting.webp" width="1360" height="548" loading="lazy" alt="A table comparing a gym session with the plan: each exercise, what was done, how it compares with last time and the target for next time.">
+            <figcaption>A gym session compared with the plan, and the target for next time.</figcaption>
+        </figure>
+        <section>
+            <h2>How it's built</h2>
+            <p>One Docker image runs two services on Railway: the website, and a scheduled job that syncs the data and does the evening coaching. The front end is plain JavaScript with Chart.js.</p>
+            <p>The public can look but not touch. Anything that changes data or spends money on AI needs a passkey or a PIN. There is also an MCP connector, so I can ask Claude questions about my own data through read-only access.</p>
+            <div class="stack">
+                <span class="tag">Node.js</span>
+                <span class="tag">Express</span>
+                <span class="tag">Python</span>
+                <span class="tag">PostgreSQL</span>
+                <span class="tag">Docker</span>
+                <span class="tag">Claude API</span>
+                <span class="tag">MCP</span>
+                <span class="tag">Passkeys</span>
+                <span class="tag">Chart.js</span>
+                <span class="tag">Railway</span>
+            </div>
+        </section>
+        <div class="callout">
+            <p>The most enjoyable part was working through the integration problems and figuring out where AI genuinely adds value.</p>
+        </div>
+    </article>
+
+    <footer class="footer">
+        <span class="footer-copy">&copy; 2026 Daniel Hordern · horderns.com</span>
+        <div class="footer-links">
+            <a class="footer-link" href="/">home</a>
+            <a class="footer-link" href="mailto:daniel@horderns.com">daniel@horderns.com</a>
+            <a class="footer-link" href="https://linkedin.com/in/danielhordern" target="_blank" rel="noopener">linkedin</a>
+        </div>
+    </footer>
+
+</div>
+</body>
+</html>

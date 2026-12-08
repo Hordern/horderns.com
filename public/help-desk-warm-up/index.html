@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Help Desk Warm-up: practice for IT support questions · horderns.com</title>
+    <meta name="description" content="An IT support practice app. Answer by voice or typing, and get marked against a reference answer. The AI judges, the code does the scoring." />
+    <meta property="og:title" content="Help Desk Warm-up: practice for IT support questions" />
+    <meta property="og:description" content="An IT support practice app. Answer by voice or typing, and get marked against a reference answer. The AI judges, the code does the scoring." />
+    <meta property="og:url" content="https://horderns.com/help-desk-warm-up/" />
+    <meta property="og:type" content="article" />
+    <link rel="canonical" href="https://horderns.com/help-desk-warm-up/" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Inter:wght@300;400&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="/css/tokens.css?v=3">
+    <link rel="stylesheet" href="/css/base.css?v=3">
+    <link rel="stylesheet" href="/css/article.css?v=3">
+</head>
+<body>
+<div class="page">
+
+    <a class="back" href="/">&larr; horderns.com</a>
+
+    <header>
+        <span class="kicker">Side project · 2026</span>
+        <h1>Help Desk Warm-up<span class="dot">.</span></h1>
+        <p class="lede">An athlete warms up before a race. I wanted the same thing before an interview: ten IT support questions, answered out loud, with an honest mark for each.</p>
+    </header>
+
+    <article>
+        <section>
+            <h2>How a round works</h2>
+            <p>Pick your categories and you get ten questions. You can have them read aloud, like a phone call, and answer by speaking or typing. Each answer is marked out of 10 straight away, and the round is scored out of 100. You can also redo just the ones you got wrong.</p>
+            <p>It starts with 50 questions across seven categories: Windows, Mac, networking, Microsoft 365, accounts and onboarding, hardware and printers, and service skills.</p>
+        </section>
+        <figure class="shot">
+            <img src="/images/warmup-question.webp" width="1360" height="849" loading="lazy" alt="A networking question about dropped Teams calls, with a typed answer and buttons to speak, repeat, skip or mark it.">
+            <figcaption>Answering a question. There is a microphone button for talking it through.</figcaption>
+        </figure>
+        <section>
+            <h2>The AI judges, the code scores</h2>
+            <p>Asking a model to "mark this out of 10" can give you a different number each time. So it never gets asked that.</p>
+            <p>Each question has a reference: a model answer, weighted key points, other ways of saying them, and common mistakes. The model only decides which points the answer covered and which mistakes it made. Ordinary code turns that into a mark, so the same judgement always gives the same score.</p>
+            <ul>
+                <li>A covered point earns its full weight, and a partly covered one earns half.</li>
+                <li>Mistakes take marks off.</li>
+                <li>Explaining why you did things in that order earns half a mark.</li>
+            </ul>
+        </section>
+        <figure class="shot">
+            <img src="/images/warmup-feedback.webp" width="1360" height="1279" loading="lazy" alt="Feedback on an answer about BitLocker recovery: 9 out of 10, with key points ticked, the model answer and a memory cue.">
+            <figcaption>What you covered, what you missed, and a memory cue for next time. Marked here with the offline keyword marker, using made-up answers.</figcaption>
+        </figure>
+        <section>
+            <h2>Keeping it cheap</h2>
+            <p>Claude does the careful work once, writing the reference for each question. After that, a cheaper model on Cloudflare Workers AI does the everyday marking. If a mark looks wrong, you can ask Claude to mark the same answer again. There is also a keyword marker that needs no AI at all, which is rough but handy for testing.</p>
+        </section>
+        <section>
+            <h2>Adding questions</h2>
+            <p>You can type your own and have Claude draft the reference for you to check. It can also build a batch from a job ad, or turn highly voted Stack Exchange questions into support scenarios, linked to the original.</p>
+        </section>
+        <figure class="shot">
+            <img src="/images/warmup-results.webp" width="1360" height="1261" loading="lazy" alt="The end of a round: 77 out of 100, with the score for each of the ten questions.">
+            <figcaption>The end of a round. Marked here with the offline keyword marker, using made-up answers.</figcaption>
+        </figure>
+        <section>
+            <h2>How it's built</h2>
+            <p>A small Express server with a SQLite database, and a front end in plain HTML, CSS and JavaScript with no build step. Speech uses the voice features built into the browser. Reference answers stay on the server until an answer has been marked, so you can't peek.</p>
+            <p>An end-to-end test plays through the app with the offline marker, so it can be tested without spending anything on AI.</p>
+            <div class="stack">
+                <span class="tag">Node.js</span>
+                <span class="tag">Express</span>
+                <span class="tag">SQLite</span>
+                <span class="tag">Claude API</span>
+                <span class="tag">Cloudflare Workers AI</span>
+                <span class="tag">Web Speech API</span>
+                <span class="tag">Railway</span>
+            </div>
+        </section>
+        <div class="callout">
+            <p>Use the model for judgement, and code for anything that has to come out the same way twice.</p>
+        </div>
+    </article>
+
+    <footer class="footer">
+        <span class="footer-copy">&copy; 2026 Daniel Hordern · horderns.com</span>
+        <div class="footer-links">
+            <a class="footer-link" href="/">home</a>
+            <a class="footer-link" href="mailto:daniel@horderns.com">daniel@horderns.com</a>
+            <a class="footer-link" href="https://linkedin.com/in/danielhordern" target="_blank" rel="noopener">linkedin</a>
+        </div>
+    </footer>
+
+</div>
+</body>
+</html>

@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-AU">
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>LeadLens: AI-assisted prospect research · horderns.com</title>
-    <meta name="description" content="LeadLens is a prospect research tool Daniel Hordern designed, built and deployed as a side project, using AI as a coding partner. Sourced, checkable research with a human approving every outreach." />
+    <meta name="description" content="A prospect research tool I designed, built and deployed as a side project. Sourced, checkable research, with a person approving everything." />
     <meta property="og:title" content="LeadLens: AI-assisted prospect research" />
-    <meta property="og:description" content="A side project to see how far AI can be pushed in a real sales workflow, without losing the ability to check and fix its output." />
+    <meta property="og:description" content="A prospect research tool I designed, built and deployed as a side project. Sourced, checkable research, with a person approving everything." />
     <meta property="og:url" content="https://horderns.com/leadlens/" />
     <meta property="og:type" content="article" />
     <link rel="canonical" href="https://horderns.com/leadlens/" />
@@ -15,9 +15,9 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Inter:wght@300;400&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="/css/tokens.css">
-    <link rel="stylesheet" href="/css/base.css">
-    <link rel="stylesheet" href="/css/article.css">
+    <link rel="stylesheet" href="/css/tokens.css?v=3">
+    <link rel="stylesheet" href="/css/base.css?v=3">
+    <link rel="stylesheet" href="/css/article.css?v=3">
 </head>
 <body>
 <div class="page">
@@ -27,76 +27,66 @@
     <header>
         <span class="kicker">Side project · 2026</span>
         <h1>LeadLens<span class="dot">.</span></h1>
-        <p class="lede">
-            A prospect research tool I built to see how far I could push AI in a real sales
-            workflow. I designed, built and deployed it myself, with AI as a coding partner.
-        </p>
+        <p class="lede">A prospect research tool I built to see how far I could push AI in a real sales workflow. I designed, built and deployed it myself, with AI as a coding partner.</p>
     </header>
 
     <article>
         <section>
             <h2>What it does</h2>
-            <p>
-                You give it a profile of your business and who you sell to. It finds companies
-                that fit, or takes a list from your CRM, then researches the ones you pick.
-                It works on its own without a CRM; importing from one just enriches records
-                you already have.
-            </p>
+            <p>You give it a profile of your business and who you sell to. It finds companies that fit, or takes a list from your CRM, then researches the ones you pick.</p>
+            <p>A search goes through four stages: search, shortlist, research and review. The cost is shown before each run, and nothing is saved to the database until you decide to keep it.</p>
         </section>
-
+        <figure class="shot">
+            <img src="/images/leadlens-search.webp" width="1360" height="579" loading="lazy" alt="The LeadLens search screen, with a plain-English brief, a choice of standard or deep research, and the estimated cost before running.">
+            <figcaption>Starting a search. The estimated cost is shown before you run it. Shown with sample data. The companies are invented.</figcaption>
+        </figure>
         <section>
             <h2>What it collects</h2>
-            <p>
-                More than 20 attributes per company, including legal entity, operating status,
-                products, sales channels, ownership and key people. It also picks up news such as
-                launches, expansion and leadership changes, and identifies the contacts worth
-                talking to.
-            </p>
+            <p>More than 20 attributes per company, including legal entity, operating status, products, sales channels, ownership and key people. It also picks up news such as launches, expansion and leadership changes, and identifies relevant contacts.</p>
         </section>
-
+        <figure class="shot">
+            <img src="/images/leadlens-evidence.webp" width="1360" height="690" loading="lazy" alt="Research evidence for an invented company: sales channels, launches, scale, operating status and opportunity signals, each with a source and confidence level.">
+            <figcaption>Every finding has a source and a confidence level. Shown with sample data. The companies are invented.</figcaption>
+        </figure>
+        <section>
+            <h2>Two scores, not one</h2>
+            <p>The first score is an estimate, made quickly so you can shortlist. After the full research, each company is scored again on the evidence, and you can see whether it went up or down. Thin evidence scores low instead of getting the benefit of the doubt.</p>
+        </section>
+        <figure class="shot">
+            <img src="/images/leadlens-review.webp" width="1360" height="875" loading="lazy" alt="The review stage, showing three invented companies with fit scores, reasons and a suggested next step.">
+            <figcaption>The review stage. A person chooses what to keep. Shown with sample data. The companies are invented.</figcaption>
+        </figure>
         <section>
             <h2>Guardrails</h2>
             <ul>
-                <li>Every research record keeps its source links, dates and a confidence level.</li>
+                <li>Research records keep source links, dates and confidence levels.</li>
                 <li>Claims without a citation get flagged.</li>
-                <li>Stale data gets refreshed, and anything corrected by hand is never overwritten.</li>
-                <li>Outreach drafts are written in your style, open with something the research
-                    actually found, and explain what you offer. A person reviews, edits and sends
-                    every one.</li>
+                <li>Stale data gets refreshed, and only the missing or expired parts are researched again.</li>
+                <li>Anything corrected by hand is never overwritten.</li>
+                <li>It suggests outreach drafts in your writing style, opening with something the research found. You review, edit and send. LeadLens never sends anything itself.</li>
             </ul>
         </section>
-
         <section>
             <h2>How it's built</h2>
-            <p>
-                It started as a SQLite prototype on my laptop. It now runs on Node.js on Railway,
-                with separate web and background research services, Supabase for the database and
-                auth, and a job queue that tracks search costs and can recover interrupted research.
-                Searches are staged: free public sources first, paid search only where it adds
-                something.
-            </p>
+            <p>It started as a SQLite prototype on my laptop. Now it runs on Node.js on Railway as two services: a web app, and a background worker that does the research. Supabase handles the Postgres database and sign-in.</p>
+            <p>Research can take a while, so it goes through a job queue stored in the database. If the worker restarts, interrupted jobs can be recovered. Every paid search is recorded with its cost.</p>
+            <p>Searching is staged to keep it cheap. Free sources go first, including the company's own website and news. Then it checks what's still missing, and only uses paid search (Exa) to fill those gaps.</p>
+            <p>Fetching pages from the open web needs care. The fetcher respects robots.txt, spaces out its requests, and limits page size, time and redirects.</p>
             <div class="stack">
                 <span class="tag">Node.js</span>
                 <span class="tag">Railway</span>
-                <span class="tag">Supabase (Postgres + Auth)</span>
+                <span class="tag">Supabase</span>
+                <span class="tag">PostgreSQL</span>
                 <span class="tag">Job queue</span>
-                <span class="tag">LLM research agents</span>
-                <span class="tag">AI-assisted development</span>
+                <span class="tag">Exa search</span>
+                <span class="tag">LLM extraction and scoring</span>
             </div>
         </section>
-
         <div class="callout">
-            <p>Most of the work wasn't the AI part. It was making the output something you can
-               check and fix before acting on it.</p>
+            <p>Most of the work wasn't the AI part. It was making the output something you can check and fix before acting on it.</p>
         </div>
-
         <section>
-            <p>
-                If you're building something similar, I'm keen to compare notes. Get in touch by
-                <a class="footer-link contact-link contact-email" href="mailto:daniel@horderns.com">email</a>
-                or on
-                <a class="footer-link contact-link contact-linkedin" href="https://linkedin.com/in/danielhordern" target="_blank" rel="noopener">LinkedIn</a>.
-            </p>
+            <p>Keen to compare notes if you're building something similar. <a class="inline-link" href="mailto:daniel@horderns.com">Email me</a> or find me on <a class="inline-link" href="https://linkedin.com/in/danielhordern" target="_blank" rel="noopener">LinkedIn</a>.</p>
         </section>
     </article>
 
