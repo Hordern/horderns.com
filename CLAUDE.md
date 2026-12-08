@@ -27,7 +27,7 @@ Assume everyone will read every file, comment, commit message and branch name.
 3. Things I've built: LeadLens, Help Desk Warm-up, Fitness Dashboard
 4. The day job: one short paragraph, linking to the PrintIQ page
 5. Before that: two short paragraphs
-6. One line of skills
+6. What I work with: one plain line, small labelled groups of tags (only PrintIQ links, to its page), and the SC-900 note
 7. Contact: email and LinkedIn
 
 ## The toys
@@ -38,8 +38,11 @@ Assume everyone will read every file, comment, commit message and branch name.
 - Below 768px: one panel with a small text chooser above it: lines, boids, asteroids. Start on Boids. Only the chosen toy runs. The chooser must work by touch and keyboard and show which one is selected. Touching lines or Boids must not stop the page scrolling.
 - Asteroids on phones needs simple touch controls (turn left, turn right, thrust, fire) that only appear while playing. If that can't be made to feel good, leave Asteroids out of the phone chooser and say so.
 - Asteroids never starts by itself. On larger screens it keeps its click-to-play bar. Arrow keys only control it while it is open.
+- The open game is a native modal `<dialog>`: it has a name, focus moves in and stays in, the page behind is inert, Escape closes it and focus goes back to the play button. Play and close are separate real buttons. Space and Enter belong to a focused button, not the game.
+- Resizing the window or rotating a phone mid-game keeps the score and the game in progress, with every object inside the new area. Held controls are let go when the window blurs or the tab is hidden.
 - Pause each animation when it is off screen or the browser tab is hidden. With reduced motion turned on, show a still frame.
-- If WebGL or the CDN script fails, Boids, Asteroids and the rest of the page still work.
+- One small pause/play button for Lines and Boids, beside the Asteroids bar on larger screens and beside the chooser on phones. It goes through `ToyScheduler` and is hidden with reduced motion on.
+- A toy that can't start (or loses WebGL for good) has its panel and chooser button hidden, and phones move to a toy that works. If every toy fails, the toy area is hidden. Without JavaScript, `css/no-js.css` (loaded in `<noscript>`) hides the toys, so there are no empty panels or dead buttons.
 
 ## Technical
 
@@ -47,22 +50,26 @@ Assume everyone will read every file, comment, commit message and branch name.
 - Run locally with `python3 -m http.server 8765 --directory public`.
 - Check desktop and phone widths, links, page titles, meta descriptions and the browser console.
 - Commit after each major step.
+- Don't add an `.htaccess` file. The server's settings are handled separately.
+
+### Tests
+
+`tests/` uses Node's built-in test runner, with no packages. Run with `node --test 'tests/*.test.mjs'`.
+
+- `asteroids.test.mjs`: the game rules (movement, wrapping, collisions, scoring, waves, restart, resizing)
+- `scheduler.test.mjs`: `ToyScheduler`'s start and stop rules, with small fakes for the browser parts
+- `site.test.mjs`: the site as files: local links and images exist, images have sizes and alt text, every page has its title, description and sharing tags, one release number, and an import map listing every module
+
+Strict type checking must pass with no errors (see the command in README.md).
 
 ### Releasing
 
 The host tells browsers to cache CSS and JavaScript for 7 days, so returning visitors keep old files unless the URL changes. Every CSS and JS URL carries a release number, `?v=N`.
 
-- When any CSS or JS file changes, raise `N` by one everywhere, on every page, in the same commit. One number for the whole site keeps it simple.
-- That covers the stylesheet `<link>`s on every page, the `main.js` `<script>`, and every entry in the homepage's import map.
+- Before an upload that changes any CSS or JS, run `node scripts/release.mjs`. It raises `N` by one on every page, checks the import map, runs the tests and builds `../horderns-upload.zip` (index.html at the top level, files 644, folders 755, no `.DS_Store`). Commit the raised number with the release. For an upload with no CSS or JS changes, `node scripts/release.mjs --no-bump` does the rest without raising it. One number for the whole site keeps it simple.
+- `N` covers the stylesheet `<link>`s on every page (including the `<noscript>` one), the `main.js` `<script>`, and every entry in the homepage's import map.
 - Why the import map: a relative `import` drops the query string, so `main.js?v=N` alone would leave the modules it imports on their old cached copies. The map points each module's plain URL at its `?v=N` URL. Import lines in the code stay plain, so type checking still works.
-- A new JS module needs a new entry in the map. A module missing from the map still works, but returning visitors may get a stale copy.
-- To check: the first command should list a single version, and the other two should print the same count:
-
-```bash
-grep -rhoE '\?v=[0-9]+' public | sort | uniq -c
-find public/js -name '*.js' ! -name main.js | wc -l
-grep -c '": "/js/.*\.js?v=' public/index.html
-```
+- A new JS module, `.js` or `.mjs`, needs a new entry in the map. The release script and `site.test.mjs` both refuse to pass without it.
 
 ### CSS
 
@@ -73,6 +80,7 @@ Every colour and shared value is defined once, in one file. Changing it there ch
   - `base.css`: reset, page frame, type, links, footer, anything used on every page
   - `home.css`: homepage sections and toys
   - `article.css`: LeadLens, PrintIQ and later write-ups
+  - `no-js.css`: loaded only inside `<noscript>` on the homepage; hides the toys
 - Pages load `tokens.css` first with a normal `<link>`. No `@import`, no preprocessor.
 - Two layers in `tokens.css`:
   - base colours, such as `--pink: #ec4067`. The only place a hex or rgb value appears
@@ -81,6 +89,7 @@ Every colour and shared value is defined once, in one file. Changing it there ch
 - See-through versions come from the same colour, for example `color-mix(in srgb, var(--color-accent) 40%, transparent)`.
 - Also define fonts, the text size scale, spacing steps, corner radii, border widths, transition times and layer order there. One-off layout values can stay where they are used.
 - Merge near-duplicates. Faint borders and fills use a few named steps.
+- Informative text (labels, captions, footer, hints, the game's status line) reaches at least 4.5:1 on every background it sits on. Decoration can stay faint.
 - JavaScript has no colour values. `core/palette.js` reads the toy colours (`--toy-1` to `--toy-5`, and the game's colours) from the CSS once at startup and passes them to the toys.
 - Media queries can't read custom properties. Use one phone breakpoint, 768px, noted in `tokens.css`. JavaScript keeps its copy in a single named constant.
 - Comment each group of tokens with what it is for, and explain any rule that isn't obvious.
@@ -99,9 +108,11 @@ Write it the way an experienced C++ programmer would: clear classes, strict owne
   - `core/ToyScheduler.js`: decides which toys run (on screen, tab visible, reduced motion, phone choice)
   - `core/Vec2.js`, `core/random.js`, `core/palette.js`: shared helpers, only if used by more than one file
   - `ui/ToyChooser.js`: the phone chooser
+  - `ui/PauseButton.js`: pause/play for Lines and Boids
   - `toys/BoidsToy.js`, with a `Boid` class
   - `toys/LinesToy.js`
   - `toys/asteroids/`: `AsteroidsGame.js` (rules and state), `Ship.js`, `Asteroid.js`, `Bullet.js`, `GameRenderer.js`, `InputController.js`, `GamePanel.js`
+  - `vendor/ogl/`: the one third-party file, see Robustness
 
 **Classes**
 
@@ -137,9 +148,11 @@ Write it the way an experienced C++ programmer would: clear classes, strict owne
 
 **Robustness**
 
-- A toy that fails must not break the others or the page. The OGL library stays a pinned version, loaded only by `LinesToy.js`.
+- A toy that fails must not break the others or the page.
+- OGL is hosted with the site, not loaded from a CDN: `public/js/vendor/ogl/` holds `ogl.mjs` (version 0.0.32, unchanged), its MIT `LICENSE`, and `SOURCE.txt` with where it came from and its checksum. It is one bundled file with no imports of its own. Only `LinesToy.js` loads it. To upgrade, replace the files, update `SOURCE.txt` and check the lines still draw.
 - The page text must be readable with JavaScript turned off.
 
 ## Folder layout
 
 - `public/` is the website and the only folder that gets deployed.
+- `tests/`: the test suite. `scripts/`: the release script, and `scripts/images/`, the sources for the favicon, home screen icon and sharing image (`render.sh` redraws them with headless Chrome).
