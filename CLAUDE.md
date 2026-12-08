@@ -25,9 +25,9 @@ Assume everyone will read every file, comment, commit message and branch name.
 1. Site name, small name and job line, short intro
 2. Toys: lines and Boids side by side, Asteroids below
 3. Things I've built: LeadLens, Help Desk Warm-up, Fitness Dashboard
-4. The day job: one short paragraph, linking to the PrintIQ page
-5. Before that: two short paragraphs
-6. What I work with: one plain line, small labelled groups of tags (only PrintIQ links, to its page), and the SC-900 note
+4. The day job: short paragraphs, linking to the PrintIQ and Keeping IT running pages
+5. Before that: a few short paragraphs, undated
+6. What I work with: one plain line, small labelled groups of tags in one panel (only the PrintIQ tag and the Microsoft 365 group name link, to their pages), with SC-900 as the last row
 7. Contact: email and LinkedIn
 
 ## The toys
@@ -59,7 +59,7 @@ Assume everyone will read every file, comment, commit message and branch name.
 
 - `asteroids.test.mjs`: the game rules (movement, wrapping, collisions, scoring, waves, restart, resizing)
 - `scheduler.test.mjs`: `ToyScheduler`'s start and stop rules, with small fakes for the browser parts
-- `site.test.mjs`: the site as files: local links and images exist, images have sizes and alt text, every page has its title, description and sharing tags, one release number on every CSS, JS and image URL, an import map listing every module, and no `.htaccess`
+- `site.test.mjs`: the site as files: local links and images exist, images have sizes and alt text, every page has its title, description and sharing tags, one release number on every CSS, JS and image URL, an import map listing every module, every page in the sitemap and linked from the homepage, and no `.htaccess`
 
 Strict type checking must pass with no errors (see the command in README.md).
 
@@ -81,7 +81,7 @@ Every colour and shared value is defined once, in one file. Changing it there ch
   - `tokens.css`: custom properties on `:root` only. The single source of truth
   - `base.css`: reset, page frame, type, links, footer, anything used on every page
   - `home.css`: homepage sections and toys
-  - `article.css`: LeadLens, PrintIQ and later write-ups
+  - `article.css`: LeadLens, PrintIQ, Keeping IT running and later write-ups
   - `no-js.css`: loaded only inside `<noscript>` on the homepage; hides the toys
 - Pages load `tokens.css` first with a normal `<link>`. No `@import`, no preprocessor.
 - Two layers in `tokens.css`:

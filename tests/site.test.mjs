@@ -66,7 +66,7 @@ function assetUrls(html) {
 const RELEASE = read(join(PUBLIC, 'index.html')).match(/main\.js\?v=(\d+)/)?.[1];
 
 test('there are pages to check', () => {
-    assert.ok(pages.length >= 5, `found ${pages.length} pages`);
+    assert.ok(pages.length >= 6, `found ${pages.length} pages`);
 });
 
 for (const page of pages) {
@@ -159,6 +159,15 @@ test('the import map lists every module, each at the current release number', ()
     }
     for (const key of Object.keys(map)) {
         assert.ok(existsSync(join(PUBLIC, key)), `the import map lists ${key}, which doesn't exist`);
+    }
+});
+
+test('the homepage links to every other page', () => {
+    // A write-up nobody can reach from the homepage might as well not exist.
+    const home = read(join(PUBLIC, 'index.html'));
+    const linked = new Set(attributes(home, 'href'));
+    for (const page of pages.map(urlOf).filter(url => url !== '/')) {
+        assert.ok(linked.has(page), `nothing on the homepage links to ${page}`);
     }
 });
 

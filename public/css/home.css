@@ -467,7 +467,8 @@ a.project-card:hover .project-name .arrow,
 /* The tags here are list items; .work-tags already lays them out. */
 .skill-group .work-tags { list-style: none; }
 .skill-group .work-tags li { display: flex; }
-/* PrintIQ is the one tag that links somewhere (its write-up). */
+/* Two things link to write-ups: the PrintIQ tag, and the Microsoft 365
+   group name (to /keeping-it-running/). Both get the same quiet underline. */
 .tag-link {
     color: var(--color-text);
     text-decoration: underline;
@@ -477,6 +478,16 @@ a.project-card:hover .project-name .arrow,
 }
 .tag-link:hover { text-decoration-color: var(--color-accent); background: var(--color-border-strong); }
 .tag-link:focus-visible { outline: var(--focus-width) solid var(--color-accent); outline-offset: 2px; }
+.skill-group-link {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-color: var(--color-accent-line);
+    text-decoration-thickness: var(--border-width);
+    text-underline-offset: 4px;
+    transition: text-decoration-color var(--duration);
+}
+.skill-group-link:hover { text-decoration-color: var(--color-accent); }
+.skill-group-link:focus-visible { outline: var(--focus-width) solid var(--color-accent); outline-offset: 2px; border-radius: var(--radius-sm); }
 
 /* ── Footer ── */
 .footer { padding-top: var(--space-xs); }

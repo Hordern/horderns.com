@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Keeping IT running · Daniel Hordern · horderns.com</title>
+    <meta name="description" content="How Daniel Hordern moved GPS Retail (now Arcade Retail) to Microsoft 365, looked after its security and devices, and worked through three IT problems." />
+    <meta property="og:title" content="Keeping IT running" />
+    <meta property="og:description" content="Running Microsoft 365, security and devices at GPS Retail (now Arcade Retail), and three problems worked through along the way." />
+    <meta property="og:url" content="https://horderns.com/keeping-it-running/" />
+    <meta property="og:type" content="article" />
+    <link rel="canonical" href="https://horderns.com/keeping-it-running/" />
+    <meta property="og:image" content="https://horderns.com/images/social.png?v=8" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="horderns.com, the site of Daniel Hordern, IT &amp; Business Systems Specialist" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Keeping IT running" />
+    <meta name="twitter:description" content="Running Microsoft 365, security and devices at GPS Retail (now Arcade Retail), and three problems worked through along the way." />
+    <meta name="twitter:image" content="https://horderns.com/images/social.png?v=8" />
+    <meta name="twitter:image:alt" content="horderns.com, the site of Daniel Hordern, IT &amp; Business Systems Specialist" />
+    <link rel="icon" href="/favicon.ico?v=8" sizes="16x16 32x32 48x48" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=8" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Inter:wght@300;400&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="/css/tokens.css?v=8">
+    <link rel="stylesheet" href="/css/base.css?v=8">
+    <link rel="stylesheet" href="/css/article.css?v=8">
+</head>
+<body>
+<div class="page">
+
+    <a class="back" href="/">&larr; horderns.com</a>
+
+    <header>
+        <span class="kicker">IT support and Microsoft 365 · GPS Retail (now Arcade Retail)</span>
+        <h1>Keeping IT running</h1>
+        <p class="lede">
+            When I started, the company relied on an on-premises Windows server. I moved the
+            business to Microsoft 365 and looked after its accounts, licences, shared mailboxes,
+            Teams, SharePoint access and single sign-on to Dropbox.
+        </p>
+    </header>
+
+    <article>
+        <section>
+            <p>I concentrated on the things that matter most: MFA for all staff, separate accounts for admin work, email filtering, and backups I tested by restoring from them. I also managed laptops and phones with Zoho MDM, wrote the IT policies and ran phishing awareness training.</p>
+            <p>Here are three problems I worked through.</p>
+        </section>
+
+        <section>
+            <h2>The mailbox that kept filling up</h2>
+            <p>An automated reply in Power Automate started flooding a shared mailbox. Each reply bounced, and each bounce set off another reply.</p>
+            <p>I stopped the flow first, then changed it to ignore bounced messages and cleared the backlog using Purview and PowerShell. Then I went looking for the cause, which was one mistyped email address. I corrected it, and the flow could now cope with the next typo too.</p>
+        </section>
+
+        <section>
+            <h2>Email landing in spam</h2>
+            <p>A major client was missing emails from our account managers because they were going to spam. Our domain host didn't support all the DNS records we needed, so I moved DNS to Cloudflare and set up SPF and DKIM. Then I checked with the client that our mail was arriving again. It was.</p>
+        </section>
+
+        <section>
+            <h2>Teams messages that wouldn't connect</h2>
+            <p>Staff couldn't reach people at two partner companies on Teams. I investigated the external access configuration and traced the problem to the partners' settings. They only allowed approved domains, and ours wasn't on their lists.</p>
+        </section>
+
+        <section>
+            <h2>What I took from it</h2>
+            <div class="callout">
+                <p>Stop the damage first, find the cause, then do what you can to stop it happening again. And always check with the person who reported it that it's really fixed.</p>
+            </div>
+        </section>
+    </article>
+
+    <footer class="footer">
+        <span class="footer-copy">&copy; 2026 Daniel Hordern · horderns.com</span>
+        <div class="footer-links">
+            <a class="footer-link" href="/">home</a>
+            <a class="footer-link" href="mailto:daniel@horderns.com">daniel@horderns.com</a>
+            <a class="footer-link" href="https://linkedin.com/in/danielhordern" target="_blank" rel="noopener">linkedin</a>
+        </div>
+    </footer>
+
+</div>
+</body>
+</html>

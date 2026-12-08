@@ -15,7 +15,7 @@ Then open http://localhost:8765. The JavaScript uses ES modules, which browsers 
 ## What's in here
 
 - `public/` is the whole website, and the only folder that gets uploaded.
-- `public/index.html` is the homepage. Each write-up has its own folder: `leadlens/`, `help-desk-warm-up/`, `fitness-dashboard/` and `printiq/`.
+- `public/index.html` is the homepage. Each write-up has its own folder: `leadlens/`, `help-desk-warm-up/`, `fitness-dashboard/`, `printiq/` and `keeping-it-running/`.
 - `public/images/` holds the screenshots, as WebP, and the sharing image. The LeadLens ones use invented companies.
 - `public/css/tokens.css` holds every colour, size and spacing value. Change the pink there and the dot, the links and the boids all change with it.
 - `tests/` and `scripts/` sit outside `public/`, so they never get uploaded.
