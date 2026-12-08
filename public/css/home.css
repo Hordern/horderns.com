@@ -438,19 +438,31 @@ a.project-card:hover .project-name .arrow,
 .plain strong { color: var(--color-text); font-weight: 400; }
 .plain-group { display: flex; flex-direction: column; gap: 10px; }
 
-/* ── What I work with: small labelled groups of tags ── */
+/* ── What I work with: one quiet panel, a row per group of tags ── */
 .skill-groups {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-    gap: 20px 28px;
-    max-width: 820px;
+    padding: var(--space-xs) var(--space-lg);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
 }
-.skill-group { display: flex; flex-direction: column; gap: var(--space-xs); }
+.skill-group {
+    display: grid;
+    grid-template-columns: 210px minmax(0, 1fr);
+    gap: var(--space-xs) var(--space-lg);
+    align-items: baseline;
+    padding-block: 14px;
+}
+.skill-group + .skill-group { border-top: var(--border-width) solid var(--color-border); }
 .skill-group-name {
-    font-size: var(--text-sm);
+    font-family: var(--font-serif);
+    font-size: 1.15rem;
     font-weight: 400;
-    letter-spacing: 0.03em;
-    color: var(--color-text-soft);
+    line-height: 1.25;
+    font-variant-numeric: lining-nums;
+    color: var(--color-text);
+}
+@media (max-width: 767.98px) {
+    .skill-group { grid-template-columns: minmax(0, 1fr); }
 }
 /* The tags here are list items; .work-tags already lays them out. */
 .skill-group .work-tags { list-style: none; }
