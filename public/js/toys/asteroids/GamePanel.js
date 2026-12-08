@@ -200,8 +200,7 @@ export class GamePanel {
         const c = PANEL_CONFIG;
         const widthPx = Math.max(c.minWidthPx, Math.floor(bounds.width - c.boardPaddingPx));
         const heightPx = Math.max(c.minHeightPx, Math.floor(bounds.height - c.boardPaddingPx));
-        this.#elements.canvas.width = widthPx;
-        this.#elements.canvas.height = heightPx;
+        this.#renderer.resize(widthPx, heightPx, this.#document.defaultView?.devicePixelRatio || 1);
         this.#input.releaseAll();
         this.#game.reset(widthPx, heightPx);
         this.#shownScore = -1;

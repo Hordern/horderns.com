@@ -232,7 +232,8 @@ body {
     min-height: 0;
 }
 
-#snake-canvas { display: block; }
+/* Fills the board; GamePanel sizes its backing store in device pixels to match. */
+#snake-canvas { display: block; width: 100%; height: 100%; }
 
 /* Touch controls (phones, only while playing) */
 .touch-controls {

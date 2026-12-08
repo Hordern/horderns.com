@@ -59,10 +59,14 @@ const FLAME_BACK_X_PX = -8;
 const FLAME_HALF_WIDTH_PX = 5;
 
 export class GameRenderer {
+    /** @type {HTMLCanvasElement} */
+    #canvas;
     /** @type {CanvasRenderingContext2D} */
     #context;
     /** @type {Palette} */
     #palette;
+    /** Device pixels per CSS pixel; the game itself works in CSS pixels. */
+    #pixelRatio = 1;
 
     /**
      * @param {HTMLCanvasElement} canvas
@@ -71,8 +75,23 @@ export class GameRenderer {
     constructor(canvas, palette) {
         const context = canvas.getContext('2d');
         if (!context) throw new Error('GameRenderer needs a 2D canvas context.');
+        this.#canvas = canvas;
         this.#context = context;
         this.#palette = palette;
+    }
+
+    /**
+     * Sizes the canvas's backing store in device pixels, so lines stay
+     * sharp on high-density screens. CSS stretches the canvas over the
+     * board, and render() scales the drawing to match.
+     * @param {number} widthPx  In CSS pixels.
+     * @param {number} heightPx  In CSS pixels.
+     * @param {number} pixelRatio
+     */
+    resize(widthPx, heightPx, pixelRatio) {
+        this.#pixelRatio = pixelRatio;
+        this.#canvas.width = Math.round(widthPx * pixelRatio);
+        this.#canvas.height = Math.round(heightPx * pixelRatio);
     }
 
     /**
@@ -86,6 +105,7 @@ export class GameRenderer {
         if (!width) return;
         const context = this.#context;
 
+        context.setTransform(this.#pixelRatio, 0, 0, this.#pixelRatio, 0, 0);
         context.globalAlpha = 1;
         context.fillStyle = this.#palette.gameBackground;
         context.fillRect(0, 0, width, height);
