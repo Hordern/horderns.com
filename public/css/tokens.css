@@ -15,8 +15,8 @@
     --ink:         #1c1917;
     --ink-soft:    #2e2a27;
     --stone-700:   #5a5450;
+    --stone-600:   #6b635c;
     --stone-500:   #9a918a;
-    --stone-300:   #c0b8b0;
     --paper:       #edeae4;
     --paper-deep:  #e6e2db;
     --paper-light: #f0ece4;
@@ -34,14 +34,17 @@
     --color-accent:        var(--pink);
     --color-brand-linkedin: var(--linkedin);
 
-    /* ── Roles: text ── */
+    /* ── Roles: text ──
+       Every informative text colour reaches at least 4.5:1 (WCAG AA) on
+       every background it sits on: page, panel, cards, tags, label chips
+       and the game window. The lowest is muted text on the toy panel, at
+       4.56:1. Labels, captions, the footer, hints and the game's status
+       line all use muted; the old fainter steps didn't pass, so they went.
+       Decoration (borders, fills) stays faint, below. */
     --color-text:          var(--ink);
     --color-text-body:     var(--ink-soft);
     --color-text-soft:     var(--stone-700);
-    --color-text-muted:    var(--stone-500);
-    --color-text-faint:    var(--stone-300);
-    --color-text-hint:     color-mix(in srgb, var(--black) 22%, transparent);
-    --color-text-label:    color-mix(in srgb, var(--black) 30%, transparent);
+    --color-text-muted:    var(--stone-600);
 
     /* ── Roles: lines and fills (faint blacks, merged into a few steps) ── */
     --color-fill-subtle:   color-mix(in srgb, var(--black) 2%, transparent);
@@ -69,7 +72,9 @@
     --toy-background:  var(--color-panel);
     --game-background: var(--night);
     --game-text:       var(--paper-light);
-    --game-muted:      var(--color-text-muted);
+    /* The game draws on a near-black board, so its quiet text is the
+       lighter grey: 6.3:1 there, drawn at full strength. */
+    --game-muted:      var(--stone-500);
     --game-ship:       var(--color-accent);
     --game-flame:      var(--peach);
 

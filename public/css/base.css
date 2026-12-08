@@ -60,7 +60,7 @@ body {
     border-top: var(--border-width) solid var(--color-border);
 }
 
-.footer-copy { font-size: var(--text-sm); color: var(--color-text-faint); letter-spacing: 0.03em; }
+.footer-copy { font-size: var(--text-sm); color: var(--color-text-muted); letter-spacing: 0.03em; }
 .footer-links { display: flex; gap: 20px; }
 
 .footer-link {

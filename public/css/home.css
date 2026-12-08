@@ -115,7 +115,7 @@ body {
     font-weight: 400;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: var(--color-text-label);
+    color: var(--color-text-muted);
     background: var(--color-surface-hover);
     padding: var(--space-2xs) 10px;
     border-radius: var(--radius-pill);
@@ -196,7 +196,7 @@ body {
 
 .asteroids-play-hint {
     font-size: var(--text-2xs);
-    color: var(--color-text-hint);
+    color: var(--color-text-muted);
     letter-spacing: 0.04em;
 }
 .asteroids-play-hint .tap { display: none; }
@@ -312,7 +312,7 @@ body {
 }
 
 .asteroids-score { font-size: var(--text-xs); letter-spacing: 0.06em; color: var(--color-text-muted); }
-.asteroids-tip   { font-size: var(--text-2xs); color: var(--color-text-hint); letter-spacing: 0.03em; }
+.asteroids-tip   { font-size: var(--text-2xs); color: var(--color-text-muted); letter-spacing: 0.03em; }
 
 /* Set by GamePanel while Asteroids is open. A modal dialog stops clicks
    reaching the page, but not the scroll wheel. */

@@ -43,9 +43,12 @@ const RENDER_CONFIG = Object.freeze({
     scoreTopPx: 24,
     waveTopPx: 38,
     bestTopPx: 52,
+    /** Informative text is drawn at full strength so it stays readable
+        (at least 4.5:1) on the dark board; size does the ranking. */
     scoreAlpha: 0.9,
-    waveAlpha: 0.5,
-    bestAlpha: 0.3,
+    waveAlpha: 1,
+    bestAlpha: 1,
+    hintAlpha: 1,
 
     overlayAlpha: 0.65,
 });
@@ -250,14 +253,14 @@ export class GameRenderer {
                 this.#text('new best!', midX, midY + 14, 10, false, p.gameFlame, 1);
             }
             const hint = isTouch ? 'tap to restart  ·  × to close' : 'any key to restart  ·  esc to close';
-            this.#text(hint, midX, midY + 30, 10, false, p.gameMuted, 0.6);
+            this.#text(hint, midX, midY + 30, 10, false, p.gameMuted, RENDER_CONFIG.hintAlpha);
         } else if (isTouch) {
             this.#text('tap to play', midX, midY - 10, 13, false, p.gameText, 0.85);
             this.#text('◀ ▶ turn   ▲ thrust   ● fire', midX, midY + 10, 10, false, p.gameMuted, 1);
         } else {
             this.#text('← ↑ →   rotate & thrust', midX, midY - 12, 11, false, p.gameMuted, 1);
             this.#text('space   fire', midX, midY + 6, 11, false, p.gameMuted, 1);
-            this.#text('esc to close', midX, midY + 24, 9, false, p.gameMuted, 0.4);
+            this.#text('esc to close', midX, midY + 24, 9, false, p.gameMuted, RENDER_CONFIG.hintAlpha);
         }
         context.globalAlpha = 1;
     }

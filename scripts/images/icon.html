@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<!-- Source for the favicon and the home screen icon: a lowercase h and the
+     pink dot from the site name. Rendered by scripts/images/render.sh at
+     ?size=N, one square of N pixels. -->
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../public/css/tokens.css">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&display=block" rel="stylesheet">
+<style>
+    html, body { margin: 0; overflow: hidden; background: transparent; }
+    .tile { box-sizing: border-box; background: var(--color-page); display: flex; align-items: center;
+            justify-content: center; font-family: var(--font-serif); color: var(--color-text); line-height: 1; }
+    .dot { color: var(--color-accent); }
+</style>
+</head>
+<body>
+<div class="tile" id="tile"><span id="mark">h<span class="dot">.</span></span></div>
+<script>
+    const size = Number(new URLSearchParams(location.search).get('size') || 32);
+    const tile = document.getElementById('tile');
+    const mark = document.getElementById('mark');
+    tile.style.width = tile.style.height = size + 'px';
+    // Small icons get a heavier weight and a tighter fit so they read at 16px.
+    const small = size <= 48;
+    mark.style.fontWeight = small ? '600' : '500';
+    mark.style.fontSize = Math.round(size * (small ? 1.05 : 0.82)) + 'px';
+    mark.style.marginTop = Math.round(size * -0.08) + 'px';
+    // The home screen icon is square; the OS rounds it. The favicon gets its own corners.
+    tile.style.borderRadius = size >= 180 ? '0' : Math.round(size * 0.2) + 'px';
+</script>
+</body>
+</html>
