@@ -384,16 +384,6 @@ a.project-card:hover .project-name .arrow { margin-left: 6px; }
 .plain strong { color: var(--color-text); font-weight: 400; }
 .plain-group { display: flex; flex-direction: column; gap: 10px; }
 
-.inline-link {
-    color: var(--color-text);
-    font-weight: 400;
-    text-decoration: none;
-    border-bottom: var(--border-width) solid var(--color-accent-line);
-    transition: border-color var(--duration);
-    white-space: nowrap;
-}
-.inline-link:hover { border-bottom-color: var(--color-accent); }
-
 .skills { font-size: var(--text-md); color: var(--color-text-soft); }
 
 /* ── Footer ── */

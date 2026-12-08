@@ -72,16 +72,28 @@ section p + p, section p + ul { margin-top: var(--space-sm); }
 
 .stack { display: flex; flex-wrap: wrap; gap: var(--space-xs); margin-top: var(--space-2xs); }
 
-/* Contact links inside the text keep their brand colour on hover */
-.footer-link.contact-link { font-size: inherit; }
-.footer-link.contact-email,
-.footer-link.contact-email:hover { color: var(--color-accent); }
-.footer-link.contact-linkedin,
-.footer-link.contact-linkedin:hover { color: var(--color-brand-linkedin); }
-
 .footer {
     flex-wrap: wrap;
     gap: 14px;
     padding-top: 10px;
 }
 .footer-links { flex-wrap: wrap; }
+
+/* Screenshots: wider than the text on big screens, so app text stays readable */
+.shot { margin-inline: max(-90px, (680px - 100vw) / 2 + var(--space-xl)); }
+.shot img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-md);
+}
+.shot figcaption {
+    margin-top: var(--space-xs);
+    font-size: var(--text-sm);
+    line-height: 1.6;
+    color: var(--color-text-soft);
+}
+@media (max-width: 767.98px) { .shot { margin-inline: 0; } }
+
+.project-links { display: flex; flex-wrap: wrap; gap: 6px 20px; }
