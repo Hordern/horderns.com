@@ -48,6 +48,22 @@ Assume everyone will read every file, comment, commit message and branch name.
 - Check desktop and phone widths, links, page titles, meta descriptions and the browser console.
 - Commit after each major step.
 
+### Releasing
+
+The host tells browsers to cache CSS and JavaScript for 7 days, so returning visitors keep old files unless the URL changes. Every CSS and JS URL carries a release number, `?v=N`.
+
+- When any CSS or JS file changes, raise `N` by one everywhere, on every page, in the same commit. One number for the whole site keeps it simple.
+- That covers the stylesheet `<link>`s on every page, the `main.js` `<script>`, and every entry in the homepage's import map.
+- Why the import map: a relative `import` drops the query string, so `main.js?v=N` alone would leave the modules it imports on their old cached copies. The map points each module's plain URL at its `?v=N` URL. Import lines in the code stay plain, so type checking still works.
+- A new JS module needs a new entry in the map. A module missing from the map still works, but returning visitors may get a stale copy.
+- To check: the first command should list a single version, and the other two should print the same count:
+
+```bash
+grep -rhoE '\?v=[0-9]+' public | sort | uniq -c
+find public/js -name '*.js' ! -name main.js | wc -l
+grep -c '": "/js/.*\.js?v=' public/index.html
+```
+
 ### CSS
 
 Every colour and shared value is defined once, in one file. Changing it there changes it everywhere, including in the toys.
@@ -75,8 +91,8 @@ Write it the way an experienced C++ programmer would: clear classes, strict owne
 
 **Files**
 
-- No inline scripts and no inline event handlers such as `onclick`. All JavaScript lives under `public/js/`.
-- Native ES modules, loaded with one `<script type="module" src="/js/main.js">`. No bundler, framework or npm packages.
+- No inline scripts and no inline event handlers such as `onclick`. All JavaScript lives under `public/js/`. The one exception is the homepage's `<script type="importmap">`, which is data, not code (see Releasing).
+- Native ES modules, loaded with one `<script type="module" src="/js/main.js?v=N">`. No bundler, framework or npm packages.
 - One main class per file, file named after the class. Suggested layout:
   - `main.js`: the equivalent of `main()`. Finds the elements, builds the objects, starts them. No toy logic.
   - `core/Toy.js`: abstract base class
