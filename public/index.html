@@ -250,141 +250,6 @@
     chooserBtns.forEach(b => b.addEventListener('click', () => choose(b.dataset.toy)));
 
     // ═══════════════════════════════════════════════
-    //  BOIDS
-    // ═══════════════════════════════════════════════
-
-    (function () {
-        const panel  = document.getElementById('boids-panel');
-        const canvas = document.getElementById('boids-canvas');
-        const bctx   = canvas.getContext('2d');
-        let boids = [], raf = null, W = 0, H = 0;
-        let bMouse = { x: -9999, y: -9999 }, bPrev = { x: -9999, y: -9999 }, bMouseVel = 0;
-
-        function makeBoids() {
-            const n = Math.round(Math.min(90, Math.max(35, (W * H) / 2400)));
-            boids = Array.from({ length: n }, (_, i) => {
-                const a = Math.random() * Math.PI * 2;
-                const s = rnd(0.2, 0.7);
-                return { x: Math.random() * W, y: Math.random() * H,
-                         vx: Math.cos(a) * s, vy: Math.sin(a) * s,
-                         color: PALETTE[i % PALETTE.length],
-                         wa: Math.random() * Math.PI * 2 };  // wander angle
-            });
-        }
-
-        function resize() {
-            const w = panel.offsetWidth, h = panel.offsetHeight;
-            if (!w || !h || (w === W && h === H)) return;
-            const dpr = window.devicePixelRatio || 1;
-            const first = !W;
-            W = w; H = h;
-            canvas.width  = w * dpr;
-            canvas.height = h * dpr;
-            bctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-            if (first || !boids.length) makeBoids();
-            else boids.forEach(b => { b.x %= W; b.y %= H; });
-        }
-
-        function pointAt(clientX, clientY) {
-            const r = panel.getBoundingClientRect();
-            const nx = clientX - r.left, ny = clientY - r.top;
-            if (bPrev.x > -9999) bMouseVel = Math.min(Math.hypot(nx - bPrev.x, ny - bPrev.y), 40);
-            bPrev = { x: nx, y: ny };
-            bMouse = { x: nx, y: ny };
-        }
-        function clearPoint() { bMouse = { x: -9999, y: -9999 }; bPrev = { x: -9999, y: -9999 }; }
-
-        panel.addEventListener('mousemove', e => pointAt(e.clientX, e.clientY));
-        panel.addEventListener('mouseleave', clearPoint);
-        // Passive touch listeners: never block page scrolling
-        panel.addEventListener('touchstart', e => pointAt(e.touches[0].clientX, e.touches[0].clientY), { passive: true });
-        panel.addEventListener('touchmove',  e => pointAt(e.touches[0].clientX, e.touches[0].clientY), { passive: true });
-        panel.addEventListener('touchend', clearPoint, { passive: true });
-
-        function step() {
-            bMouseVel *= 0.88;
-            const excitement = Math.min(bMouseVel / 22, 1);
-            const SEP = 32, ALN = 90, COH = 90, MSE = 140;
-
-            for (const b of boids) {
-                let sx=0,sy=0,sn=0, ax=0,ay=0,an=0, cx=0,cy=0,cn=0;
-                for (const o of boids) {
-                    if (o === b) continue;
-                    const dx = b.x-o.x, dy = b.y-o.y;
-                    const d  = Math.hypot(dx, dy);
-                    if (d < SEP && d > 0) { sx+=dx/d; sy+=dy/d; sn++; }
-                    if (d < ALN)          { ax+=o.vx;  ay+=o.vy;  an++; }
-                    if (d < COH)          { cx+=o.x;   cy+=o.y;   cn++; }
-                }
-                if (sn) { b.vx += (sx/sn)*0.55;          b.vy += (sy/sn)*0.55; }
-                if (an) { b.vx += (ax/an - b.vx)*0.028;  b.vy += (ay/an - b.vy)*0.028; }
-                if (cn) { b.vx += (cx/cn - b.x)*0.0004;  b.vy += (cy/cn - b.y)*0.0004; }
-
-                const md = Math.hypot(b.x - bMouse.x, b.y - bMouse.y);
-                let localExcitement = excitement;
-                if (md < MSE && md > 0) {
-                    const t = 1 - md / MSE;
-                    const push = t * (0.8 + excitement * 2.5);
-                    b.vx += ((b.x - bMouse.x) / md) * push;
-                    b.vy += ((b.y - bMouse.y) / md) * push;
-                    localExcitement = Math.max(excitement, t * 0.9);
-                }
-
-                b.wa += (Math.random() - 0.5) * 0.12;
-                b.vx += Math.cos(b.wa) * 0.008;
-                b.vy += Math.sin(b.wa) * 0.008;
-
-                const maxSpd = 0.75 + localExcitement * 2.4;
-                const minSpd = 0.18 + localExcitement * 0.25;
-                const sp = Math.hypot(b.vx, b.vy);
-                if (sp > maxSpd) {
-                    const ease = maxSpd / sp;
-                    b.vx *= 0.93 + ease * 0.07;
-                    b.vy *= 0.93 + ease * 0.07;
-                }
-                if (sp < minSpd && sp > 0) { b.vx=b.vx/sp*minSpd; b.vy=b.vy/sp*minSpd; }
-                if (sp < 0.001) { b.vx=Math.cos(b.wa)*minSpd; b.vy=Math.sin(b.wa)*minSpd; }
-
-                b.x = (b.x + b.vx + W) % W;
-                b.y = (b.y + b.vy + H) % H;
-            }
-        }
-
-        function draw() {
-            bctx.fillStyle = 'rgb(230,226,219)';
-            bctx.fillRect(0, 0, W, H);
-            for (const b of boids) {
-                const angle = Math.atan2(b.vy, b.vx);
-                const sp    = Math.hypot(b.vx, b.vy);
-                const scale = 0.7 + Math.min(sp / 2, 1) * 0.5;
-                const alpha = 0.35 + Math.min(sp / 2, 1) * 0.55;
-                bctx.save();
-                bctx.translate(b.x, b.y);
-                bctx.rotate(angle);
-                bctx.scale(scale, scale);
-                bctx.beginPath();
-                bctx.moveTo(10, 0); bctx.lineTo(-6, 4.5); bctx.lineTo(-6, -4.5);
-                bctx.closePath();
-                bctx.fillStyle   = b.color;
-                bctx.globalAlpha = alpha;
-                bctx.fill();
-                bctx.restore();
-            }
-            bctx.globalAlpha = 1;
-        }
-
-        function loop() { step(); draw(); raf = requestAnimationFrame(loop); }
-
-        register('boids', {
-            el: panel,
-            resize,
-            start() { if (!raf) loop(); },
-            stop()  { if (raf) { cancelAnimationFrame(raf); raf = null; } },
-            still() { if (W) draw(); }
-        });
-    })();
-
-    // ═══════════════════════════════════════════════
     //  WEBGL LINES (loaded separately; failure only hides this panel)
     // ═══════════════════════════════════════════════
 
@@ -899,6 +764,7 @@
     scrim.addEventListener('click', () => setExpanded(false));
 })();
 </script>
+<script type="module" src="/js/main.js"></script>
 
 </body>
 </html>
