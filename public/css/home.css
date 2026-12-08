@@ -282,6 +282,9 @@ body {
     z-index: var(--layer-scrim);
 }
 .snake-scrim.visible { display: block; }
+/* Set by GamePanel while Asteroids is open, so the page can't scroll underneath it. */
+body.is-game-open { overflow: hidden; }
+
 
 /* ── Phones: one panel with a chooser ── */
 @media (max-width: 767.98px) {

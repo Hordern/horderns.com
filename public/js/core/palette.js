@@ -1,8 +1,8 @@
 // @ts-check
 /**
- * Reads the toy and game colours from the CSS custom properties in
- * css/tokens.css, so the JavaScript never holds a colour of its own.
- * Change a token there and the toys follow.
+ * Reads the toy and game colours, and the font the game writes with, from
+ * the CSS custom properties in css/tokens.css, so the JavaScript never
+ * holds a colour of its own. Change a token there and the toys follow.
  *
  * Called once at startup by main.js; the result is passed to the toys.
  */
@@ -16,14 +16,18 @@
  *   gameMuted: string,
  *   gameShip: string,
  *   gameFlame: string,
+ *   gameFont: string,
  * }>} Palette
  */
 
 /** How many --toy-N colours tokens.css defines. */
 const TOY_COLOUR_COUNT = 5;
 
-/** Shown if a token is missing, so a typo is obvious rather than invisible. */
-const MISSING_COLOUR = '#ff00ff';
+/**
+ * Used when a token is missing or can't be parsed. Deliberately not a
+ * colour value: tokens.css is the only place those are allowed.
+ */
+const MISSING_COLOUR = 'transparent';
 
 /**
  * @param {Element} root  Usually document.documentElement, where :root lives.
@@ -47,6 +51,7 @@ export function readPalette(root) {
         gameMuted: read('--game-muted'),
         gameShip: read('--game-ship'),
         gameFlame: read('--game-flame'),
+        gameFont: style.getPropertyValue('--font-sans').trim() || 'sans-serif',
     });
 }
 
@@ -68,10 +73,13 @@ function createColourProbe(doc) {
  * @returns {string}
  */
 function normaliseColour(probe, cssColour) {
-    if (!cssColour) return MISSING_COLOUR;
+    if (!cssColour) {
+        console.warn('A toy colour token is missing from tokens.css.');
+        return MISSING_COLOUR;
+    }
     if (!probe) return cssColour;
-    // An invalid colour is silently ignored by the canvas, so reset to a
-    // known value first and treat "unchanged" as "couldn't parse".
+    // A canvas silently ignores a colour it can't parse, so reset to a
+    // known value first; an unparseable token comes out transparent.
     probe.fillStyle = MISSING_COLOUR;
     probe.fillStyle = cssColour;
     return String(probe.fillStyle);
