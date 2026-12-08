@@ -79,6 +79,9 @@ export class InputController {
 
         this.#window.addEventListener('keydown', event => this.#onKeyDown(event), { signal });
         this.#window.addEventListener('keyup', event => this.#setKey(event.key, false), { signal });
+        // A key let go while another window has focus never sends keyup,
+        // so treat losing focus as letting go of everything.
+        this.#window.addEventListener('blur', () => this.releaseAll(), { signal });
 
         for (const button of this.#touchButtons) this.#listenToTouchButton(button, signal);
     }
