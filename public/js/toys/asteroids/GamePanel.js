@@ -51,8 +51,11 @@ import { InputController } from './InputController.js';
 const PANEL_CONFIG = Object.freeze({
     /** Space kept between the canvas and the edge of its board, both sides together. */
     boardPaddingPx: 28,
-    minWidthPx: 200,
-    minHeightPx: 160,
+    /** Floors for a tiny board. Low, because a phone on its side leaves a board
+        only about 150px tall, and a floor above the real size would squash
+        the drawing to fit. */
+    minWidthPx: 160,
+    minHeightPx: 100,
     maxStepSec: 0.05,
     firstStepSec: 1 / 60,
     /** Devices whose only pointer is a finger get touch mode even from a keyboard-ish open. */

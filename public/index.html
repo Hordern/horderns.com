@@ -83,8 +83,6 @@
             <button type="button" data-toy="asteroids" aria-pressed="false">asteroids</button>
         </div>
 
-        <button type="button" class="toy-pause" id="toy-pause" aria-label="Pause the lines and boids">pause</button>
-
         <div class="toy-grid">
             <div class="toy-panel" id="lines-panel" aria-label="Lines: move your mouse or finger over it">
                 <span class="toy-label">lines</span>
@@ -101,6 +99,10 @@
                 <span class="asteroids-play-hint"><span class="click">&#9654; click to play</span><span class="tap">&#9654; tap to play asteroids</span></span>
             </button>
         </div>
+
+        <!-- After Asteroids in the markup, so Tab reaches it after the play
+             button, matching where the CSS grid puts it on larger screens. -->
+        <button type="button" class="toy-pause" id="toy-pause" aria-label="Pause the lines and boids">pause</button>
 
         <!-- The game window. A native modal dialog: GamePanel opens it with
              showModal(), which makes the page behind it inert. -->
