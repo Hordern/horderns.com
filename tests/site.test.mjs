@@ -1,8 +1,9 @@
 // Checks the built site as files: every local link and image points at
 // something that exists, every image has a size and alt text, every page
-// has its title, description and sharing tags, and the release number and
-// import map are in step (see "Releasing" in CLAUDE.md).
-// Run with: node --test tests/
+// has its title, description and sharing tags, and every CSS, JS and image
+// URL carries the one release number, with the import map in step (see
+// "Releasing" in CLAUDE.md).
+// Run with: node --test 'tests/*.test.mjs'
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
@@ -11,6 +12,9 @@ import { fileURLToPath } from 'node:url';
 
 const PUBLIC = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');
 const SITE = 'https://horderns.com';
+// Files the host caches for a week, so their URLs carry ?v=N. Pages are
+// sent with Cache-Control: no-cache, so they don't need one.
+const ASSET_PATH = /\.(?:css|js|png|webp|jpe?g|gif|svg|ico|avif)$/;
 
 /** @param {string} dir @returns {string[]} */
 function walk(dir) {
@@ -46,6 +50,21 @@ function attributes(html, name) {
     return [...text.matchAll(new RegExp(`\\s${name}="([^"]*)"`, 'g'))].map(match => match[1]);
 }
 
+/**
+ * Every local CSS, JS and image URL in a page: src, href, content (the
+ * sharing image is a full URL in a meta tag) and each srcset candidate.
+ * @param {string} html
+ */
+function assetUrls(html) {
+    const srcsets = attributes(html, 'srcset').flatMap(value =>
+        value.split(',').map(candidate => candidate.trim().split(/\s+/)[0]));
+    return [...attributes(html, 'src'), ...attributes(html, 'href'), ...attributes(html, 'content'), ...srcsets]
+        .filter(url => url.startsWith(SITE + '/') || (url.startsWith('/') && !url.startsWith('//')))
+        .filter(url => ASSET_PATH.test(url.split(/[?#]/)[0]));
+}
+
+const RELEASE = read(join(PUBLIC, 'index.html')).match(/main\.js\?v=(\d+)/)?.[1];
+
 test('there are pages to check', () => {
     assert.ok(pages.length >= 5, `found ${pages.length} pages`);
 });
@@ -80,7 +99,7 @@ for (const page of pages) {
             assert.match(html, new RegExp(`<meta property="${tag}" content="[^"]+"`), tag);
         }
         assert.match(html, /<meta name="twitter:card" content="summary_large_image"/);
-        assert.match(html, /<link rel="icon" href="\/favicon\.ico"/);
+        assert.match(html, /<link rel="icon" href="\/favicon\.ico\?v=\d+"/);
     });
 
     test(`${pageUrl}: no inline styles or scripts`, () => {
@@ -95,12 +114,17 @@ for (const page of pages) {
     });
 }
 
-test('every CSS and JS URL on every page carries the same release number', () => {
-    const versions = new Set();
+test('every CSS, JS and image URL on every page carries the same release number', () => {
+    assert.ok(RELEASE, 'main.js has no ?v=N on the homepage');
+    let checked = 0;
     for (const page of pages) {
-        for (const [, version] of read(page).matchAll(/\.(?:css|m?js)\?v=(\d+)/g)) versions.add(version);
+        for (const url of assetUrls(read(page))) {
+            assert.ok(url.endsWith(`?v=${RELEASE}`), `${urlOf(page)}: ${url} should end with ?v=${RELEASE}`);
+            checked++;
+        }
     }
-    assert.equal(versions.size, 1, `found ?v= ${[...versions].join(', ')}`);
+    // Stylesheets, scripts, icons, screenshots and the sharing image.
+    assert.ok(checked > 40, `only found ${checked} asset URLs`);
 });
 
 test('no .mjs files in public/: the host would serve them with the wrong type', () => {

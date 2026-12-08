@@ -42,9 +42,9 @@ Node's built-in test runner, no packages. It covers the Asteroids rules (which n
 node scripts/release.mjs
 ```
 
-The host caches CSS and JavaScript for a week, so every CSS and JS URL ends in `?v=N`, and the number goes up by one for each release that changes either. A relative `import` drops the query string, so the homepage also has an import map that adds `?v=N` to each module. Without it, returning visitors would get the new `main.js` talking to last week's modules, which is a fun bug to explain to nobody.
+The host caches CSS, JavaScript and images for a week, so every CSS, JS and image URL in the pages ends in `?v=N`, and the number goes up by one for each release that changes any of them. Pages are sent with `Cache-Control: no-cache`, so a browser always checks for a new page and picks up the new URLs from it. A relative `import` drops the query string, so the homepage also has an import map that adds `?v=N` to each module. Without it, returning visitors would get the new `main.js` talking to last week's modules, which is a fun bug to explain to nobody.
 
-The script raises the number on every page, checks the import map lists every module, runs the tests and builds `../horderns-upload.zip`, ready to unpack into the web folder. `--no-bump` skips the first step, for a release that only changes words.
+The script raises the number on every page, checks the import map lists every module, runs the tests and builds `../horderns-upload.zip`, ready to unpack into the web folder. It also refuses to go on if a CSS, JS or image URL is missing its number. `--no-bump` skips the first step, for a release that only changes words.
 
 The favicon, home screen icon and sharing image are drawn from small HTML files in `scripts/images/` using the site's own fonts and colours; `render.sh` redraws them with headless Chrome.
 

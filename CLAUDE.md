@@ -59,16 +59,17 @@ Assume everyone will read every file, comment, commit message and branch name.
 
 - `asteroids.test.mjs`: the game rules (movement, wrapping, collisions, scoring, waves, restart, resizing)
 - `scheduler.test.mjs`: `ToyScheduler`'s start and stop rules, with small fakes for the browser parts
-- `site.test.mjs`: the site as files: local links and images exist, images have sizes and alt text, every page has its title, description and sharing tags, one release number, and an import map listing every module
+- `site.test.mjs`: the site as files: local links and images exist, images have sizes and alt text, every page has its title, description and sharing tags, one release number on every CSS, JS and image URL, and an import map listing every module
 
 Strict type checking must pass with no errors (see the command in README.md).
 
 ### Releasing
 
-The host tells browsers to cache CSS and JavaScript for 7 days, so returning visitors keep old files unless the URL changes. Every CSS and JS URL carries a release number, `?v=N`.
+The host tells browsers to cache CSS, JavaScript and images for 7 days, so returning visitors keep old files unless the URL changes. Every local CSS, JS and image URL in the pages carries a release number, `?v=N`. Pages themselves are sent with `Cache-Control: no-cache`, so browsers always check for a new page, and the page then points at the new URLs. Page URLs never get a number.
 
-- Before an upload that changes any CSS or JS, run `node scripts/release.mjs`. It raises `N` by one on every page, checks the import map, runs the tests and builds `../horderns-upload.zip` (index.html at the top level, files 644, folders 755, no `.DS_Store`). Commit the raised number with the release. For an upload with no CSS or JS changes, `node scripts/release.mjs --no-bump` does the rest without raising it. One number for the whole site keeps it simple.
-- `N` covers the stylesheet `<link>`s on every page (including the `<noscript>` one), the `main.js` `<script>`, and every entry in the homepage's import map.
+- Before an upload that changes any CSS, JS or image, run `node scripts/release.mjs`. It raises `N` by one on every page, checks every CSS, JS and image URL carries it, checks the import map, runs the tests and builds `../horderns-upload.zip` (index.html at the top level, files 644, folders 755, no `.DS_Store`). Commit the raised number with the release. For an upload with no CSS, JS or image changes, `node scripts/release.mjs --no-bump` does the rest without raising it. One number for the whole site keeps it simple.
+- `N` covers the stylesheet `<link>`s on every page (including the `<noscript>` one), the `main.js` `<script>`, every entry in the homepage's import map, every `<img>` (and any `srcset`), the favicon and home screen icon `<link>`s, and the sharing image in `og:image` and `twitter:image`.
+- A new image, stylesheet or script needs `?v=N` on its URL when it's added. The release script and `site.test.mjs` both refuse to pass without it. Replacing an image under the same name counts as an image change, so raise `N`.
 - Why the import map: a relative `import` drops the query string, so `main.js?v=N` alone would leave the modules it imports on their old cached copies. The map points each module's plain URL at its `?v=N` URL. Import lines in the code stay plain, so type checking still works.
 - A new JS module needs a new entry in the map. The release script and `site.test.mjs` both refuse to pass without it.
 

@@ -1,15 +1,18 @@
 // Gets the site ready to upload, in one go:
 //
 //   1. raises the release number (?v=N) on every page, so browsers fetch
-//      the new CSS and JavaScript instead of their week-old cached copies
-//   2. checks the homepage's import map lists every module at that number
+//      the new CSS, JavaScript and images instead of their week-old cached
+//      copies
+//   2. checks every local CSS, JS and image URL in the pages carries that
+//      number, and the homepage's import map lists every module at it
 //   3. runs the tests
 //   4. builds ../horderns-upload.zip from public/: index.html at the top
 //      level, files 644, folders 755, no .DS_Store or other hidden files
 //
 //   node scripts/release.mjs            bump, check, test, zip
 //   node scripts/release.mjs --no-bump  check, test, zip (a change with no
-//                                       CSS or JS in it, like a typo fix)
+//                                       CSS, JS or images in it, like a
+//                                       typo fix)
 //
 // Plain Node, no packages. The zip is made with the system's zip command.
 import { readFileSync, writeFileSync, readdirSync, statSync, existsSync, mkdtempSync, cpSync, rmSync, chmodSync } from 'node:fs';
@@ -21,7 +24,13 @@ import { fileURLToPath } from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PUBLIC = join(ROOT, 'public');
 const ZIP = join(ROOT, '..', 'horderns-upload.zip');
-const VERSION_PATTERN = /(\.(?:css|m?js))\?v=(\d+)/g;
+const SITE = 'https://horderns.com';
+// The files the host caches for a week, so they carry ?v=N. Pages don't:
+// the server sends them with Cache-Control: no-cache, so a browser always
+// checks for a new page, and the page then names the new URLs.
+const ASSET_EXTENSIONS = 'css|js|png|webp|jpe?g|gif|svg|ico|avif';
+const VERSION_PATTERN = new RegExp(`(\\.(?:${ASSET_EXTENSIONS}))\\?v=(\\d+)`, 'g');
+const ASSET_PATH = new RegExp(`\\.(?:${ASSET_EXTENSIONS})$`);
 
 /** @param {string} dir @returns {string[]} */
 function walk(dir) {
@@ -59,6 +68,32 @@ function bump(from) {
     }
     console.log(`Release number ${from} -> ${to}`);
     return to;
+}
+
+/**
+ * Every local asset URL in a page: the src, href and content attributes
+ * (content for the sharing image, which has to be a full URL) and each
+ * candidate in a srcset. HTML comments are skipped.
+ * @param {string} html
+ * @returns {string[]}
+ */
+function assetUrls(html) {
+    const text = html.replace(/<!--[\s\S]*?-->/g, '');
+    const values = [...text.matchAll(/\s(src|href|content|srcset)="([^"]*)"/g)].flatMap(([, name, value]) =>
+        name === 'srcset' ? value.split(',').map(candidate => candidate.trim().split(/\s+/)[0]) : [value]);
+    return values.filter(url => {
+        const local = url.startsWith(SITE + '/') || (url.startsWith('/') && !url.startsWith('//'));
+        return local && ASSET_PATH.test(url.split(/[?#]/)[0]);
+    });
+}
+
+/** A new image or stylesheet without its ?v=N would be cached for a week. */
+function checkAssetUrls(version) {
+    const wrong = pages.flatMap(page => assetUrls(readFileSync(page, 'utf8'))
+        .filter(url => !url.endsWith(`?v=${version}`))
+        .map(url => `${relative(PUBLIC, page)}: ${url}`));
+    if (wrong.length) fail(`end these URLs with ?v=${version}:\n  ${wrong.join('\n  ')}`);
+    console.log(`Every CSS, JS and image URL carries ?v=${version}`);
 }
 
 /** Every module must be in the import map, at the current number. */
@@ -119,6 +154,7 @@ function buildZip() {
 
 const noBump = process.argv.includes('--no-bump');
 const version = noBump ? currentVersion() : bump(currentVersion());
+checkAssetUrls(version);
 checkImportMap(version);
 runTests();
 buildZip();
