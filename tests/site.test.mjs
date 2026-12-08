@@ -138,6 +138,15 @@ test('no .mjs files in public/: the host would serve them with the wrong type', 
     assert.deepEqual(mjs, [], `rename to .js: ${mjs.join(', ')}`);
 });
 
+test('no .htaccess in public/: the live one is edited by hand', () => {
+    // The web folder's .htaccess holds cPanel's own lines plus the caching
+    // rule in server/htaccess-rules.conf. One uploaded from public/ would
+    // replace all of that, so the rule is kept outside public/ instead.
+    const found = files.filter(path => path.split(/[\\/]/).pop()?.toLowerCase() === '.htaccess')
+        .map(path => relative(PUBLIC, path));
+    assert.deepEqual(found, [], `remove ${found.join(', ')}; see server/htaccess-rules.conf`);
+});
+
 test('the import map lists every module, each at the current release number', () => {
     const home = read(join(PUBLIC, 'index.html'));
     const map = JSON.parse(home.match(/<script type="importmap">([\s\S]*?)<\/script>/)[1]).imports;

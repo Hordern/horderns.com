@@ -50,7 +50,7 @@ Assume everyone will read every file, comment, commit message and branch name.
 - Run locally with `python3 -m http.server 8765 --directory public`.
 - Check desktop and phone widths, links, page titles, meta descriptions and the browser console.
 - Commit after each major step.
-- Don't add an `.htaccess` file. The server's settings are handled separately.
+- Don't add an `.htaccess` file to `public/`; a test fails if one appears. The live one is edited by hand, and `server/htaccess-rules.conf` keeps a copy of the lines added to it.
 - Every JavaScript file under `public/` ends in `.js`, never `.mjs`. The host serves `.mjs` as `application/octet-stream`, and browsers refuse to run a module with that type. A test enforces it. Files in `scripts/` and `tests/` can be `.mjs`.
 
 ### Tests
@@ -59,13 +59,13 @@ Assume everyone will read every file, comment, commit message and branch name.
 
 - `asteroids.test.mjs`: the game rules (movement, wrapping, collisions, scoring, waves, restart, resizing)
 - `scheduler.test.mjs`: `ToyScheduler`'s start and stop rules, with small fakes for the browser parts
-- `site.test.mjs`: the site as files: local links and images exist, images have sizes and alt text, every page has its title, description and sharing tags, one release number on every CSS, JS and image URL, and an import map listing every module
+- `site.test.mjs`: the site as files: local links and images exist, images have sizes and alt text, every page has its title, description and sharing tags, one release number on every CSS, JS and image URL, an import map listing every module, and no `.htaccess`
 
 Strict type checking must pass with no errors (see the command in README.md).
 
 ### Releasing
 
-The host tells browsers to cache CSS, JavaScript and images for 7 days, so returning visitors keep old files unless the URL changes. Every local CSS, JS and image URL in the pages carries a release number, `?v=N`. Pages themselves are sent with `Cache-Control: no-cache`, so browsers always check for a new page, and the page then points at the new URLs. Page URLs never get a number.
+The host tells browsers to cache CSS, JavaScript and images for 7 days, so returning visitors keep old files unless the URL changes. Every local CSS, JS and image URL in the pages carries a release number, `?v=N`. Pages themselves are sent with `Cache-Control: no-cache`, so browsers always check for a new page, and the page then points at the new URLs. Page URLs never get a number. That rule lives in the live `.htaccess`, added by hand below cPanel's own lines; `server/htaccess-rules.conf` is the reference copy. Change both together.
 
 - Before an upload that changes any CSS, JS or image, run `node scripts/release.mjs`. It raises `N` by one on every page, checks every CSS, JS and image URL carries it, checks the import map, runs the tests and builds `../horderns-upload.zip` (index.html at the top level, files 644, folders 755, no `.DS_Store`). Commit the raised number with the release. For an upload with no CSS, JS or image changes, `node scripts/release.mjs --no-bump` does the rest without raising it. One number for the whole site keeps it simple.
 - `N` covers the stylesheet `<link>`s on every page (including the `<noscript>` one), the `main.js` `<script>`, every entry in the homepage's import map, every `<img>` (and any `srcset`), the favicon and home screen icon `<link>`s, and the sharing image in `og:image` and `twitter:image`.
@@ -157,4 +157,4 @@ Write it the way an experienced C++ programmer would: clear classes, strict owne
 ## Folder layout
 
 - `public/` is the website and the only folder that gets deployed.
-- `tests/`: the test suite. `scripts/`: the release script, and `scripts/images/`, the sources for the favicon, home screen icon and sharing image (`render.sh` redraws them with headless Chrome).
+- `tests/`: the test suite. `server/`: reference copies of server settings that are applied by hand, never uploaded. `scripts/`: the release script, and `scripts/images/`, the sources for the favicon, home screen icon and sharing image (`render.sh` redraws them with headless Chrome).
