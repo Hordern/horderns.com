@@ -15,6 +15,8 @@ Then open http://localhost:8765. The JavaScript uses ES modules, which browsers 
 ## What's in here
 
 - `public/` is the whole website, and the only folder that gets uploaded.
+- `public/index.html` is the homepage. Each write-up has its own folder: `leadlens/`, `help-desk-warm-up/`, `fitness-dashboard/` and `printiq/`.
+- `public/images/` holds the screenshots, as WebP. The LeadLens ones use invented companies.
 - `public/css/tokens.css` holds every colour, size and spacing value. Change the pink there and the dot, the links and the boids all change with it.
 - `public/js/` holds the toys, one class per file:
   - **Lines**: soft ribbons on springs that chase your mouse, then wander off by themselves when you stop paying attention. Drawn with WebGL via [OGL](https://github.com/oframe/ogl).
@@ -24,6 +26,10 @@ Then open http://localhost:8765. The JavaScript uses ES modules, which browsers 
 The JavaScript is written a bit like C++: classes with private fields, clear ownership, everything cleaned up in `dispose()`, and physics measured in pixels per second so it runs at the same speed on a 60 Hz laptop and a 144 Hz monitor. It's partly a style choice and partly an experiment in how far that style goes in modern JavaScript before it starts to look silly.
 
 Every toy pauses when it's off screen or the tab is hidden, and shows a still frame if your system asks for reduced motion. If WebGL or the CDN isn't available, the lines quietly bow out and everything else carries on.
+
+## Releasing
+
+The host caches CSS and JavaScript for a week, so every CSS and JS URL ends in `?v=N`. When either changes, the number goes up by one on every page. A relative `import` drops the query string, so the homepage also has an import map that adds `?v=N` to each module. Without it, returning visitors would get the new `main.js` talking to last week's modules, which is a fun bug to explain to nobody.
 
 ## Type checking
 
