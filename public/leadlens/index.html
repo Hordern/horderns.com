@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LeadLens: AI-assisted prospect research · horderns.com</title>
+    <meta name="description" content="LeadLens is a prospect research tool Daniel Hordern designed, built and deployed as a side project, using AI as a coding partner. Sourced, checkable research with a human approving every outreach." />
+    <meta property="og:title" content="LeadLens: AI-assisted prospect research" />
+    <meta property="og:description" content="A side project to see how far AI can be pushed in a real sales workflow, without losing the ability to check and fix its output." />
+    <meta property="og:url" content="https://horderns.com/leadlens/" />
+    <meta property="og:type" content="article" />
+    <link rel="canonical" href="https://horderns.com/leadlens/" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Inter:wght@300;400&display=swap" rel="stylesheet">
+
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 10px;
+            border: 1px solid rgba(0,0,0,0.15);
+            border-radius: 6px;
+            pointer-events: none;
+            z-index: 1000;
+        }
+
+        body {
+            background: #edeae4;
+            color: #1c1917;
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            padding: 60px 24px;
+        }
+
+        @media (max-width: 600px) { body { padding: 40px 20px; } }
+
+        .page { width: 100%; max-width: 680px; display: flex; flex-direction: column; gap: 40px; }
+
+        .back {
+            font-size: 0.78rem;
+            color: #9a918a;
+            text-decoration: none;
+            letter-spacing: 0.03em;
+            transition: color 0.2s;
+        }
+        .back:hover { color: #ec4067; }
+
+        .kicker {
+            font-size: 0.7rem;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: #9a918a;
+        }
+
+        h1 {
+            font-family: 'Cormorant Garamond', serif;
+            font-weight: 300;
+            font-size: clamp(2.4rem, 7vw, 4rem);
+            line-height: 1;
+            letter-spacing: -0.02em;
+            margin-top: 10px;
+        }
+        h1 .dot { color: #ec4067; }
+
+        .lede {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: clamp(1.15rem, 2.6vw, 1.45rem);
+            font-weight: 300;
+            line-height: 1.5;
+            color: #5a5450;
+            margin-top: 16px;
+        }
+
+        article { display: flex; flex-direction: column; gap: 28px; }
+
+        h2 {
+            font-family: 'Cormorant Garamond', serif;
+            font-weight: 400;
+            font-size: 1.6rem;
+            line-height: 1.2;
+            margin-bottom: 10px;
+        }
+
+        p, li {
+            font-size: 0.92rem;
+            font-weight: 300;
+            line-height: 1.85;
+            color: #2e2a27;
+        }
+
+        ul { padding-left: 1.1rem; display: flex; flex-direction: column; gap: 6px; }
+
+        .callout {
+            padding: 20px 24px;
+            border: 1px solid rgba(0,0,0,0.09);
+            border-radius: 10px;
+            background: rgba(255,255,255,0.35);
+        }
+        .callout p {
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+            font-size: 1.3rem;
+            line-height: 1.45;
+            color: #1c1917;
+        }
+
+        .stack { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+        .tag {
+            font-size: 0.72rem;
+            letter-spacing: 0.04em;
+            color: #5a5450;
+            background: rgba(0,0,0,0.055);
+            border-radius: 4px;
+            padding: 4px 10px;
+        }
+
+        .footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 14px;
+            padding-top: 10px;
+            border-top: 1px solid rgba(0,0,0,0.09);
+        }
+        .footer-copy { font-size: 0.75rem; color: #c0b8b0; letter-spacing: 0.03em; }
+        .footer-links { display: flex; gap: 20px; flex-wrap: wrap; }
+        .footer-link { font-size: 0.78rem; color: #9a918a; text-decoration: none; letter-spacing: 0.03em; transition: color 0.2s; }
+        .footer-link:hover { color: #ec4067; }
+    </style>
+</head>
+<body>
+<div class="page">
+
+    <a class="back" href="/">&larr; horderns.com</a>
+
+    <header>
+        <span class="kicker">Side project · 2026</span>
+        <h1>LeadLens<span class="dot">.</span></h1>
+        <p class="lede">
+            A prospect research tool I built to see how far I could push AI in a real sales
+            workflow. I designed, built and deployed it myself, with AI as a coding partner.
+        </p>
+    </header>
+
+    <article>
+        <section>
+            <h2>What it does</h2>
+            <p>
+                You give it a profile of your business and who you sell to. It finds companies
+                that fit, or takes a list from your CRM, then researches the ones you pick.
+                It works on its own without a CRM; importing from one just enriches records
+                you already have.
+            </p>
+        </section>
+
+        <section>
+            <h2>What it collects</h2>
+            <p>
+                More than 20 attributes per company, including legal entity, operating status,
+                products, sales channels, ownership and key people. It also picks up news such as
+                launches, expansion and leadership changes, and identifies the contacts worth
+                talking to.
+            </p>
+        </section>
+
+        <section>
+            <h2>Guardrails</h2>
+            <ul>
+                <li>Every research record keeps its source links, dates and a confidence level.</li>
+                <li>Claims without a citation get flagged.</li>
+                <li>Stale data gets refreshed, and anything corrected by hand is never overwritten.</li>
+                <li>Outreach drafts are written in your style, open with something the research
+                    actually found, and explain what you offer. A person reviews, edits and sends
+                    every one.</li>
+            </ul>
+        </section>
+
+        <section>
+            <h2>How it's built</h2>
+            <p>
+                It started as a SQLite prototype on my laptop. It now runs on Node.js on Railway,
+                with separate web and background research services, Supabase for the database and
+                auth, and a job queue that tracks search costs and can recover interrupted research.
+                Searches are staged: free public sources first, paid search only where it adds
+                something.
+            </p>
+            <div class="stack">
+                <span class="tag">Node.js</span>
+                <span class="tag">Railway</span>
+                <span class="tag">Supabase (Postgres + Auth)</span>
+                <span class="tag">Job queue</span>
+                <span class="tag">LLM research agents</span>
+                <span class="tag">AI-assisted development</span>
+            </div>
+        </section>
+
+        <div class="callout">
+            <p>Most of the work wasn't the AI part. It was making the output something you can
+               check and fix before acting on it.</p>
+        </div>
+
+        <section>
+            <p>
+                If you're building something similar, I'm keen to compare notes. Get in touch by
+                <a class="footer-link" style="font-size:inherit;color:#ec4067" href="mailto:daniel@horderns.com">email</a>
+                or on
+                <a class="footer-link" style="font-size:inherit;color:#0a66c2" href="https://linkedin.com/in/danielhordern" target="_blank" rel="noopener">LinkedIn</a>.
+            </p>
+        </section>
+    </article>
+
+    <footer class="footer">
+        <span class="footer-copy">&copy; 2026 Daniel Hordern · horderns.com</span>
+        <div class="footer-links">
+            <a class="footer-link" href="/">home</a>
+            <a class="footer-link" href="mailto:daniel@horderns.com">daniel@horderns.com</a>
+            <a class="footer-link" href="https://linkedin.com/in/danielhordern" target="_blank" rel="noopener">linkedin</a>
+        </div>
+    </footer>
+
+</div>
+</body>
+</html>

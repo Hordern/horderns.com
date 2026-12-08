@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Choosing, implementing and running an ERP system · Daniel Hordern · horderns.com</title>
+    <meta name="description" content="How Daniel Hordern led the selection and implementation of PrintIQ, an ERP-style system, at GPS Retail (now Arcade Retail), then supported it after go-live." />
+    <meta property="og:title" content="Choosing, implementing and running an ERP system" />
+    <meta property="og:description" content="Leading the selection, implementation and day-to-day support of PrintIQ at GPS Retail (now Arcade Retail)." />
+    <meta property="og:url" content="https://horderns.com/printiq/" />
+    <meta property="og:type" content="article" />
+    <link rel="canonical" href="https://horderns.com/printiq/" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Inter:wght@300;400&display=swap" rel="stylesheet">
+
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 10px;
+            border: 1px solid rgba(0,0,0,0.15);
+            border-radius: 6px;
+            pointer-events: none;
+            z-index: 1000;
+        }
+
+        body {
+            background: #edeae4;
+            color: #1c1917;
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            padding: 60px 24px;
+        }
+
+        @media (max-width: 600px) { body { padding: 40px 20px; } }
+
+        .page { width: 100%; max-width: 680px; display: flex; flex-direction: column; gap: 40px; }
+
+        .back {
+            font-size: 0.78rem;
+            color: #9a918a;
+            text-decoration: none;
+            letter-spacing: 0.03em;
+            transition: color 0.2s;
+        }
+        .back:hover { color: #ec4067; }
+
+        .kicker {
+            font-size: 0.7rem;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: #9a918a;
+        }
+
+        h1 {
+            font-family: 'Cormorant Garamond', serif;
+            font-weight: 300;
+            font-size: clamp(2.4rem, 7vw, 4rem);
+            line-height: 1;
+            letter-spacing: -0.02em;
+            margin-top: 10px;
+        }
+        h1 .dot { color: #ec4067; }
+
+        .lede {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: clamp(1.15rem, 2.6vw, 1.45rem);
+            font-weight: 300;
+            line-height: 1.5;
+            color: #5a5450;
+            margin-top: 16px;
+        }
+
+        article { display: flex; flex-direction: column; gap: 28px; }
+
+        h2 {
+            font-family: 'Cormorant Garamond', serif;
+            font-weight: 400;
+            font-size: 1.6rem;
+            line-height: 1.2;
+            margin-bottom: 10px;
+        }
+
+        p, li {
+            font-size: 0.92rem;
+            font-weight: 300;
+            line-height: 1.85;
+            color: #2e2a27;
+        }
+
+        ul { padding-left: 1.1rem; display: flex; flex-direction: column; gap: 6px; }
+        section p + p, section p + ul { margin-top: 12px; }
+
+        .callout {
+            padding: 20px 24px;
+            border: 1px solid rgba(0,0,0,0.09);
+            border-radius: 10px;
+            background: rgba(255,255,255,0.35);
+        }
+        .callout p {
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+            font-size: 1.3rem;
+            line-height: 1.45;
+            color: #1c1917;
+        }
+
+        .stack { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+        .tag {
+            font-size: 0.72rem;
+            letter-spacing: 0.04em;
+            color: #5a5450;
+            background: rgba(0,0,0,0.055);
+            border-radius: 4px;
+            padding: 4px 10px;
+        }
+
+        .footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 14px;
+            padding-top: 10px;
+            border-top: 1px solid rgba(0,0,0,0.09);
+        }
+        .footer-copy { font-size: 0.75rem; color: #c0b8b0; letter-spacing: 0.03em; }
+        .footer-links { display: flex; gap: 20px; flex-wrap: wrap; }
+        .footer-link { font-size: 0.78rem; color: #9a918a; text-decoration: none; letter-spacing: 0.03em; transition: color 0.2s; }
+        .footer-link:hover { color: #ec4067; }
+    </style>
+</head>
+<body>
+<div class="page">
+
+    <a class="back" href="/">&larr; horderns.com</a>
+
+    <header>
+        <span class="kicker">PrintIQ · GPS Retail (now Arcade Retail)</span>
+        <h1>Choosing, implementing and running an ERP system</h1>
+        <p class="lede">
+            PrintIQ is an ERP-style system for print and production businesses. At GPS Retail it
+            covered quoting, production, purchasing, warehouse work and invoicing, so nearly
+            everyone in the company depended on it.
+        </p>
+    </header>
+
+    <article>
+        <section>
+            <h2>Choosing and implementing it</h2>
+            <p>I led the selection. I worked out what the business needed, ran real jobs through the shortlisted systems and took the two strongest to management.</p>
+            <p>Once we'd picked PrintIQ, I tested the setup with the vendor before go-live, then trained people team by team: sales, customer support, then the warehouse. I also wrote quick guides for them to use afterwards.</p>
+        </section>
+
+        <section>
+            <h2>Keeping it running</h2>
+            <p>I supported it for about five years. I was the person people came to when something didn't work or didn't make sense. That included:</p>
+            <ul>
+                <li>supporting users in quoting, production, purchasing and the warehouse</li>
+                <li>working out whether a problem was the system, the data or the process</li>
+                <li>taking faults to the vendor</li>
+                <li>building operational reports in Izenda, PrintIQ's report writer</li>
+                <li>supporting the link between PrintIQ and Xero</li>
+                <li>feeding PrintIQ data into Google Sheets and Looker Studio dashboards</li>
+            </ul>
+        </section>
+
+        <section>
+            <h2>What I took from it</h2>
+            <div class="callout">
+                <p>Supporting a business system is mostly about understanding the business. The question is often about a button or a report, but the answer is usually in how the work gets done.</p>
+            </div>
+        </section>
+    </article>
+
+    <footer class="footer">
+        <span class="footer-copy">&copy; 2026 Daniel Hordern · horderns.com</span>
+        <div class="footer-links">
+            <a class="footer-link" href="/">home</a>
+            <a class="footer-link" href="mailto:daniel@horderns.com">daniel@horderns.com</a>
+            <a class="footer-link" href="https://linkedin.com/in/danielhordern" target="_blank" rel="noopener">linkedin</a>
+        </div>
+    </footer>
+
+</div>
+</body>
+</html>

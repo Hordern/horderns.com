@@ -1,0 +1,1341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8">
+
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Daniel Hordern · IT &amp; Business Systems Specialist · horderns.com</title>
+    <meta name="description" content="Daniel Hordern, IT &amp; Business Systems Specialist in Melbourne. By trade I look after IT and business systems. I also build things, lately with a fair bit of AI, and write them up here." />
+    <meta property="og:title" content="Daniel Hordern · IT &amp; Business Systems Specialist" />
+    <meta property="og:description" content="A small corner of the internet belonging to Dan Hordern. IT and business systems in Melbourne, and things I build." />
+    <meta property="og:url" content="https://horderns.com/" />
+    <meta property="og:type" content="website" />
+    <link rel="canonical" href="https://horderns.com/" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Inter:wght@300;400&display=swap" rel="stylesheet">
+
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        /* ── Viewport border frame ── */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 10px;
+            border: 1px solid rgba(0,0,0,0.15);
+            border-radius: 6px;
+            pointer-events: none;
+            z-index: 1000;
+        }
+
+        body {
+            background: #edeae4;
+            color: #1c1917;
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 60px 24px;
+        }
+
+        @media (max-width: 600px) {
+            body { justify-content: flex-start; padding: 40px 20px; }
+        }
+
+        /* ── Page layout ── */
+        .page {
+            width: 100%;
+            max-width: 820px;
+            display: flex;
+            flex-direction: column;
+            gap: 48px;
+        }
+
+        @media (max-width: 600px) { .page { gap: 32px; } }
+
+        /* ── Header ── */
+        .header { display: flex; flex-direction: column; gap: 12px; }
+
+        .site-name {
+            font-family: 'Cormorant Garamond', serif;
+            font-weight: 300;
+            font-size: clamp(3.5rem, 10vw, 7rem);
+            line-height: 0.95;
+            letter-spacing: -0.025em;
+            color: #1c1917;
+        }
+
+        .site-name .dot { color: #ec4067; }
+
+        .byline {
+            font-family: 'Cormorant Garamond', serif;
+            font-weight: 300;
+            font-size: clamp(1.1rem, 2.5vw, 1.5rem);
+            color: #9a918a;
+            letter-spacing: 0.1em;
+        }
+
+        .blurb {
+            max-width: 540px;
+            font-size: 0.98rem;
+            line-height: 1.85;
+            font-weight: 300;
+            color: #5a5450;
+            letter-spacing: 0.01em;
+        }
+
+        .blurb strong { color: #1c1917; font-weight: 400; }
+
+        /* ── Toys: lines and boids side by side, asteroids below ── */
+        .toys { display: flex; flex-direction: column; gap: 16px; }
+
+        .toy-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+        .toys.no-lines .toy-grid { grid-template-columns: 1fr; }
+        .toys.no-lines #lines-panel { display: none !important; }
+        .toys.no-lines .toy-chooser [data-toy="lines"] { display: none; }
+
+        .toy-panel {
+            height: 230px;
+            border-radius: 14px;
+            overflow: hidden;
+            position: relative;
+            border: 1px solid rgba(0,0,0,0.08);
+            background: #e6e2db;
+            user-select: none;
+        }
+
+        .toy-panel canvas {
+            position: absolute;
+            inset: 0;
+            width: 100% !important;
+            height: 100% !important;
+            display: block;
+        }
+
+        /* small label chip */
+        .toy-label {
+            position: absolute;
+            bottom: 12px;
+            right: 14px;
+            z-index: 10;
+            pointer-events: none;
+            font-size: 0.66rem;
+            font-weight: 400;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: rgba(0,0,0,0.3);
+            background: rgba(255,255,255,0.5);
+            padding: 4px 10px;
+            border-radius: 20px;
+            backdrop-filter: blur(4px);
+        }
+
+        /* Phone chooser (hidden on larger screens) */
+        .toy-chooser { display: none; }
+        .toy-chooser button {
+            font: inherit;
+            font-size: 0.7rem;
+            font-weight: 400;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: #9a918a;
+            background: none;
+            border: none;
+            border-bottom: 1px solid transparent;
+            padding: 8px 2px 6px;
+            cursor: pointer;
+        }
+        .toy-chooser button[aria-pressed="true"] { color: #1c1917; border-bottom-color: #ec4067; }
+        .toy-chooser button:focus-visible { outline: 2px solid #ec4067; outline-offset: 2px; border-radius: 2px; }
+
+        /* ── Asteroids panel ── */
+        .snake-wrap { display: block; }
+
+        /* Collapsed: just the title bar */
+        .snake-panel {
+            display: inline-flex;
+            flex-direction: column;
+            background: rgba(255,255,255,0.32);
+            border: 1px solid rgba(0,0,0,0.08);
+            border-radius: 10px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: background 0.2s, border-color 0.2s;
+        }
+
+        .snake-panel:hover {
+            background: rgba(255,255,255,0.55);
+            border-color: rgba(0,0,0,0.13);
+        }
+
+        /* Body and status hidden until expanded */
+        .snake-body,
+        .snake-status,
+        .touch-controls { display: none; }
+
+        /* Expanded state — fixed overlay */
+        .snake-panel.is-expanded {
+            position: fixed;
+            inset: 30px;
+            width: auto;
+            z-index: 900;
+            border-radius: 16px;
+            background: #edeae4;
+            box-shadow: 0 32px 100px rgba(0,0,0,0.18);
+            cursor: default;
+            touch-action: none;
+        }
+
+        .snake-panel.is-expanded:hover {
+            background: #edeae4;
+            border-color: rgba(0,0,0,0.08);
+        }
+
+        .snake-panel.is-expanded .snake-body,
+        .snake-panel.is-expanded .snake-status { display: flex; }
+        .snake-panel.is-expanded.touch-mode .touch-controls { display: flex; }
+
+        /* Window chrome bar */
+        .snake-chrome {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 9px 12px;
+            border-bottom: 1px solid transparent;
+            background: rgba(0,0,0,0.02);
+            flex-shrink: 0;
+        }
+        .snake-chrome:focus-visible { outline: 2px solid #ec4067; outline-offset: -2px; border-radius: 10px; }
+
+        .snake-panel.is-expanded .snake-chrome {
+            border-bottom-color: rgba(0,0,0,0.07);
+        }
+
+        .snake-chrome-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .snake-label {
+            font-size: 0.68rem;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: #aaa09a;
+        }
+
+        .snake-play-hint {
+            font-size: 0.65rem;
+            color: rgba(0,0,0,0.2);
+            letter-spacing: 0.04em;
+        }
+        .snake-play-hint .tap { display: none; }
+
+        .snake-panel.is-expanded .snake-play-hint { display: none; }
+
+        /* Close button — only visible when expanded */
+        .win-btn {
+            display: none;
+            width: 22px;
+            height: 22px;
+            border: 1px solid rgba(0,0,0,0.13);
+            border-radius: 4px;
+            background: none;
+            cursor: pointer;
+            align-items: center;
+            justify-content: center;
+            color: #9a918a;
+            transition: background 0.15s, color 0.15s;
+            padding: 0;
+            font-size: 14px;
+            line-height: 1;
+        }
+
+        .snake-panel.is-expanded .win-btn { display: flex; }
+        .win-btn:hover { background: rgba(0,0,0,0.07); color: #1c1917; }
+
+        /* Canvas area */
+        .snake-body {
+            flex: 1;
+            align-items: center;
+            justify-content: center;
+            padding: 14px;
+            min-height: 0;
+        }
+
+        #snake-canvas { display: block; }
+
+        /* Touch controls (phones, only while playing) */
+        .touch-controls {
+            justify-content: space-between;
+            gap: 10px;
+            padding: 0 14px 12px;
+            flex-shrink: 0;
+            visibility: hidden;
+        }
+        .snake-panel.is-playing .touch-controls { visibility: visible; }
+        .touch-controls .pad { display: flex; gap: 10px; }
+        .touch-btn {
+            width: 58px;
+            height: 58px;
+            border-radius: 50%;
+            border: 1px solid rgba(0,0,0,0.12);
+            background: rgba(255,255,255,0.5);
+            color: #5a5450;
+            font-size: 18px;
+            line-height: 1;
+            touch-action: none;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+        }
+        .touch-btn.is-down { background: rgba(236,64,103,0.18); border-color: rgba(236,64,103,0.5); color: #1c1917; }
+
+        /* Status bar */
+        .snake-status {
+            align-items: center;
+            justify-content: space-between;
+            padding: 6px 12px;
+            border-top: 1px solid rgba(0,0,0,0.07);
+            flex-shrink: 0;
+        }
+
+        .snake-score { font-size: 0.7rem; letter-spacing: 0.06em; color: #9a918a; }
+        .snake-tip   { font-size: 0.66rem; color: rgba(0,0,0,0.22); letter-spacing: 0.03em; }
+
+        /* Backdrop scrim when expanded */
+        .snake-scrim {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(237,234,228,0.65);
+            backdrop-filter: blur(6px);
+            z-index: 899;
+        }
+        .snake-scrim.visible { display: block; }
+
+        /* ── Phones: one panel with a chooser ── */
+        @media (max-width: 767.98px) {
+            .toy-chooser { display: flex; gap: 18px; }
+            .toy-grid { grid-template-columns: 1fr; }
+            .toy-panel { height: 260px; display: none; }
+            .toy-label { display: none; }
+            .toys[data-toy="lines"] #lines-panel,
+            .toys[data-toy="boids"] #boids-panel { display: block; }
+
+            .snake-wrap { display: none; }
+            .toys[data-toy="asteroids"] .snake-wrap { display: block; }
+            .toys[data-toy="asteroids"] .toy-grid { display: none; }
+
+            .snake-panel:not(.is-expanded) {
+                display: flex;
+                width: 100%;
+                height: 260px;
+                border-radius: 14px;
+                justify-content: center;
+                align-items: center;
+                background: #e6e2db;
+            }
+            .snake-panel:not(.is-expanded) .snake-chrome { background: none; padding: 16px 24px; }
+            .snake-panel:not(.is-expanded) .snake-play-hint { font-size: 0.8rem; color: #9a918a; }
+            .snake-panel:not(.is-expanded) .snake-label { display: none; }
+            .snake-play-hint .click { display: none; }
+            .snake-play-hint .tap { display: inline; }
+            .snake-panel.is-expanded { inset: 12px; }
+        }
+
+        /* ── Sections ── */
+        .section { display: flex; flex-direction: column; gap: 16px; }
+
+        .section-title {
+            font-size: 0.7rem;
+            font-weight: 400;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: #9a918a;
+        }
+
+        /* ── Things I've built ── */
+        .project-card {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+            gap: 20px 28px;
+            align-items: center;
+            padding: 20px 24px;
+            border: 1px solid rgba(0,0,0,0.09);
+            border-radius: 10px;
+            background: rgba(255,255,255,0.35);
+            text-decoration: none;
+            color: inherit;
+            transition: background 0.2s, border-color 0.2s;
+        }
+        a.project-card:hover { background: rgba(255,255,255,0.6); border-color: rgba(0,0,0,0.16); }
+
+        /* Screenshot spot: add <figure class="project-shot"> after .project-text */
+        .project-card:has(.project-shot) { grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr); }
+        .project-shot img { display: block; width: 100%; height: auto; border-radius: 6px; border: 1px solid rgba(0,0,0,0.08); }
+        .project-shot figcaption { font-size: 0.7rem; color: #9a918a; margin-top: 6px; letter-spacing: 0.02em; }
+        @media (max-width: 600px) { .project-card:has(.project-shot) { grid-template-columns: minmax(0, 1fr); } }
+
+        .project-text { display: flex; flex-direction: column; gap: 10px; }
+
+        .project-name {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: clamp(1.3rem, 3vw, 1.75rem);
+            font-weight: 400;
+            line-height: 1.2;
+        }
+        .arrow { color: #ec4067; transition: margin 0.2s; }
+        a.project-card:hover .project-name .arrow { margin-left: 6px; }
+
+        .project-desc {
+            font-size: 0.92rem;
+            font-weight: 300;
+            line-height: 1.75;
+            color: #2e2a27;
+            max-width: 620px;
+        }
+
+        .project-links { display: flex; flex-wrap: wrap; gap: 6px 20px; font-size: 0.88rem; }
+
+        .work-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+
+        .tag {
+            font-size: 0.72rem;
+            font-weight: 400;
+            letter-spacing: 0.04em;
+            color: #5a5450;
+            background: rgba(0,0,0,0.055);
+            border-radius: 4px;
+            padding: 4px 10px;
+        }
+
+        /* ── Plain text sections ── */
+        .plain {
+            max-width: 620px;
+            font-size: 0.95rem;
+            font-weight: 300;
+            line-height: 1.8;
+            color: #2e2a27;
+        }
+        .plain strong { color: #1c1917; font-weight: 400; }
+        .plain-group { display: flex; flex-direction: column; gap: 10px; }
+
+        .inline-link {
+            color: #1c1917;
+            font-weight: 400;
+            text-decoration: none;
+            border-bottom: 1px solid rgba(236,64,103,0.4);
+            transition: border-color 0.2s;
+            white-space: nowrap;
+        }
+        .inline-link:hover { border-bottom-color: #ec4067; }
+
+        .skills { font-size: 0.86rem; color: #5a5450; }
+
+        /* ── Footer ── */
+        .footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-top: 8px;
+            border-top: 1px solid rgba(0,0,0,0.09);
+        }
+
+        .footer-copy { font-size: 0.75rem; color: #c0b8b0; letter-spacing: 0.03em; }
+        .footer-links { display: flex; align-items: center; gap: 20px; }
+
+        .footer-link {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 0.78rem;
+            font-weight: 400;
+            color: #9a918a;
+            text-decoration: none;
+            letter-spacing: 0.03em;
+            transition: color 0.2s;
+        }
+
+        .footer-link:hover { color: #0a66c2; }
+        .footer-link[href^="mailto"]:hover { color: #ec4067; }
+        .footer-link svg { width: 15px; height: 15px; fill: currentColor; flex-shrink: 0; }
+
+        @media (max-width: 600px) {
+            .footer { flex-direction: column; align-items: flex-start; gap: 14px; }
+            .footer-links { flex-wrap: wrap; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Scrim for asteroids expand -->
+<div class="snake-scrim" id="snake-scrim"></div>
+
+<div class="page">
+
+    <!-- Header and intro -->
+    <header class="header">
+        <h1 class="site-name">horderns<span class="dot">.</span>com</h1>
+        <p class="byline">Daniel Hordern · IT &amp; Business Systems Specialist</p>
+        <p class="blurb">
+            A small corner of the internet belonging to <strong>Dan Hordern</strong>. By trade I look
+            after IT and business systems in Melbourne. I also build things, lately with a fair bit
+            of AI, and write them up here.
+        </p>
+    </header>
+
+    <!-- Toys -->
+    <div class="toys" id="toys" data-toy="boids">
+        <div class="toy-chooser" role="group" aria-label="Choose a toy">
+            <button type="button" data-toy="lines" aria-pressed="false">lines</button>
+            <button type="button" data-toy="boids" aria-pressed="true">boids</button>
+            <button type="button" data-toy="asteroids" aria-pressed="false">asteroids</button>
+        </div>
+
+        <div class="toy-grid">
+            <div class="toy-panel" id="lines-panel" aria-label="Lines: move your mouse or finger over it">
+                <span class="toy-label">lines</span>
+            </div>
+            <div class="toy-panel" id="boids-panel" aria-label="Boids: a flock that scatters from your mouse or finger">
+                <canvas id="boids-canvas"></canvas>
+                <span class="toy-label">boids</span>
+            </div>
+        </div>
+
+        <div class="snake-wrap">
+            <div class="snake-panel" id="snake-panel">
+                <div class="snake-chrome" id="snake-chrome" role="button" tabindex="0" aria-label="Play asteroids">
+                    <div class="snake-chrome-left">
+                        <span class="snake-label">asteroids</span>
+                        <span class="snake-play-hint"><span class="click">&#9654; click to play</span><span class="tap">&#9654; tap to play asteroids</span></span>
+                    </div>
+                    <button class="win-btn" id="snake-win-btn" title="close" aria-label="Close asteroids">&#215;</button>
+                </div>
+                <div class="snake-body">
+                    <canvas id="snake-canvas"></canvas>
+                </div>
+                <div class="touch-controls" id="touch-controls">
+                    <div class="pad">
+                        <button type="button" class="touch-btn" data-key="ArrowLeft" aria-label="Turn left">&#9664;</button>
+                        <button type="button" class="touch-btn" data-key="ArrowRight" aria-label="Turn right">&#9654;</button>
+                    </div>
+                    <div class="pad">
+                        <button type="button" class="touch-btn" data-key="ArrowUp" aria-label="Thrust">&#9650;</button>
+                        <button type="button" class="touch-btn" data-key=" " aria-label="Fire">&#9679;</button>
+                    </div>
+                </div>
+                <div class="snake-status">
+                    <span class="snake-score" id="snake-score">score: 0</span>
+                    <span class="snake-tip"   id="snake-tip">arrow keys to play</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Things I've built -->
+    <section class="section">
+        <span class="section-title">Things I've built</span>
+
+        <a class="project-card" href="/leadlens/">
+            <div class="project-text">
+                <span class="project-name">LeadLens <span class="arrow">&rarr;</span></span>
+                <p class="project-desc">A side project to see how far I could push AI in a real sales workflow. It finds companies that fit your business, researches them with sources you can check, and drafts outreach for a human to review.</p>
+                <div class="work-tags">
+                    <span class="tag">Node.js</span>
+                    <span class="tag">Supabase</span>
+                    <span class="tag">Railway</span>
+                    <span class="tag">Applied AI</span>
+                </div>
+            </div>
+            <!-- screenshot: <figure class="project-shot"> goes here -->
+        </a>
+
+        <div class="project-card">
+            <div class="project-text">
+                <span class="project-name">Help Desk Warm-up</span>
+                <p class="project-desc">Ten IT support questions, answered by voice or typing, with each answer marked. I built it to warm up before interviews, the way an athlete would before a race.</p>
+            </div>
+            <!-- screenshot: <figure class="project-shot"> goes here -->
+        </div>
+
+        <div class="project-card">
+            <div class="project-text">
+                <span class="project-name">Fitness Dashboard</span>
+                <p class="project-desc">My Garmin, Withings and JEFIT data in one place. Fixed rules control my training plan, AI gives the feedback, and nothing new starts until I approve it.</p>
+                <p class="project-links">
+                    <a class="inline-link" href="https://fitness.horderns.com" target="_blank" rel="noopener">See it live <span class="arrow">&rarr;</span></a>
+                    <a class="inline-link" href="https://github.com/Hordern/fitness-dashboard" target="_blank" rel="noopener">Read the code <span class="arrow">&rarr;</span></a>
+                </p>
+            </div>
+            <!-- screenshot: <figure class="project-shot"> goes here -->
+        </div>
+    </section>
+
+    <!-- The day job -->
+    <section class="section">
+        <span class="section-title">The day job</span>
+        <div class="plain-group">
+            <p class="plain"><strong>IT and Systems Manager, GPS Retail (now Arcade Retail)</strong>, <span style="white-space: nowrap">2016–2026</span></p>
+            <p class="plain">For ten years I was the IT person for a retail marketing company of about 25 people: Macs, PCs, phones, Microsoft 365 and a busy warehouse. I also led the choice and rollout of PrintIQ, the ERP system the business ran on, and supported it for about five years. <a class="inline-link" href="/printiq/">How that went <span class="arrow">&rarr;</span></a></p>
+        </div>
+    </section>
+
+    <!-- Before that -->
+    <section class="section">
+        <span class="section-title">Before that</span>
+        <div class="plain-group">
+            <p class="plain">I co-founded Avitar and wrote its original product, a paint and décor visualiser that let people see colours before they painted. We grew sales into 10 countries, and I helped lead the sale of the technology to ICI PLC.</p>
+            <p class="plain">I also ran my own software and IT consultancy, and at Compulink I built point-of-sale and touch-screen store directories for Myer, David Jones and Melbourne Central.</p>
+        </div>
+    </section>
+
+    <!-- Skills -->
+    <p class="plain skills">Mostly Microsoft 365, Entra ID, Windows, macOS, PrintIQ, Zoho, SQL, JavaScript, Python, Zapier and Looker Studio. Currently studying for Microsoft SC-900.</p>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <span class="footer-copy">&copy; 2026 Daniel Hordern · horderns.com</span>
+        <div class="footer-links">
+            <a class="footer-link" href="mailto:daniel@horderns.com">
+                <svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z"/></svg>
+                daniel@horderns.com
+            </a>
+            <a class="footer-link" href="https://linkedin.com/in/danielhordern" target="_blank" rel="noopener">
+                <svg viewBox="0 0 24 24"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+                linkedin
+            </a>
+        </div>
+    </footer>
+
+</div>
+
+<!-- Classic script so Boids and Asteroids still run if the lines library can't load -->
+<script>
+(function () {
+    'use strict';
+
+    const PALETTE = ['#e09f7d', '#ef5d60', '#ec4067', '#a01a7d', '#311847'];
+    const rnd = (a, b) => a + Math.random() * (b - a);
+
+    const toysEl    = document.getElementById('toys');
+    const phoneMQ   = window.matchMedia('(max-width: 767.98px)');
+    const reduceMQ  = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    // ═══════════════════════════════════════════════
+    //  TOY SCHEDULER
+    //  A toy runs only when it is chosen (phones), on screen,
+    //  the tab is visible, and reduced motion is off.
+    // ═══════════════════════════════════════════════
+
+    const toys = {};
+    let chosen = 'boids';
+
+    function register(name, toy) {
+        toy.inView = false;
+        toy.running = false;
+        toys[name] = toy;
+        if ('IntersectionObserver' in window) {
+            new IntersectionObserver(entries => {
+                toy.inView = entries[entries.length - 1].isIntersecting;
+                schedule();
+            }).observe(toy.el);
+        } else {
+            toy.inView = true;
+        }
+        if ('ResizeObserver' in window) {
+            new ResizeObserver(() => { if (toy.el.offsetWidth) { toy.resize(); if (!toy.running) toy.still(); } schedule(); }).observe(toy.el);
+        }
+        window.addEventListener('resize', () => { if (toy.el.offsetWidth) toy.resize(); });
+        toy.resize();
+        schedule();
+    }
+
+    function isActive(name) { return phoneMQ.matches ? chosen === name : true; }
+
+    function schedule() {
+        for (const name in toys) {
+            const t = toys[name];
+            const active = isActive(name) && t.el.offsetWidth > 0;
+            const run = active && t.inView && !document.hidden && !reduceMQ.matches;
+            if (run && !t.running) { t.running = true; t.start(); }
+            else if (!run && t.running) { t.running = false; t.stop(); }
+            if (active && !run && reduceMQ.matches) t.still();
+        }
+    }
+
+    document.addEventListener('visibilitychange', schedule);
+    const onMQ = mq => mq.addEventListener ? mq.addEventListener('change', schedule) : mq.addListener(schedule);
+    onMQ(phoneMQ); onMQ(reduceMQ);
+
+    // Phone chooser
+    const chooserBtns = toysEl.querySelectorAll('.toy-chooser button');
+    function choose(name) {
+        chosen = name;
+        toysEl.dataset.toy = name;
+        chooserBtns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.toy === name)));
+        schedule();
+    }
+    chooserBtns.forEach(b => b.addEventListener('click', () => choose(b.dataset.toy)));
+
+    // ═══════════════════════════════════════════════
+    //  BOIDS
+    // ═══════════════════════════════════════════════
+
+    (function () {
+        const panel  = document.getElementById('boids-panel');
+        const canvas = document.getElementById('boids-canvas');
+        const bctx   = canvas.getContext('2d');
+        let boids = [], raf = null, W = 0, H = 0;
+        let bMouse = { x: -9999, y: -9999 }, bPrev = { x: -9999, y: -9999 }, bMouseVel = 0;
+
+        function makeBoids() {
+            const n = Math.round(Math.min(90, Math.max(35, (W * H) / 2400)));
+            boids = Array.from({ length: n }, (_, i) => {
+                const a = Math.random() * Math.PI * 2;
+                const s = rnd(0.2, 0.7);
+                return { x: Math.random() * W, y: Math.random() * H,
+                         vx: Math.cos(a) * s, vy: Math.sin(a) * s,
+                         color: PALETTE[i % PALETTE.length],
+                         wa: Math.random() * Math.PI * 2 };  // wander angle
+            });
+        }
+
+        function resize() {
+            const w = panel.offsetWidth, h = panel.offsetHeight;
+            if (!w || !h || (w === W && h === H)) return;
+            const dpr = window.devicePixelRatio || 1;
+            const first = !W;
+            W = w; H = h;
+            canvas.width  = w * dpr;
+            canvas.height = h * dpr;
+            bctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            if (first || !boids.length) makeBoids();
+            else boids.forEach(b => { b.x %= W; b.y %= H; });
+        }
+
+        function pointAt(clientX, clientY) {
+            const r = panel.getBoundingClientRect();
+            const nx = clientX - r.left, ny = clientY - r.top;
+            if (bPrev.x > -9999) bMouseVel = Math.min(Math.hypot(nx - bPrev.x, ny - bPrev.y), 40);
+            bPrev = { x: nx, y: ny };
+            bMouse = { x: nx, y: ny };
+        }
+        function clearPoint() { bMouse = { x: -9999, y: -9999 }; bPrev = { x: -9999, y: -9999 }; }
+
+        panel.addEventListener('mousemove', e => pointAt(e.clientX, e.clientY));
+        panel.addEventListener('mouseleave', clearPoint);
+        // Passive touch listeners: never block page scrolling
+        panel.addEventListener('touchstart', e => pointAt(e.touches[0].clientX, e.touches[0].clientY), { passive: true });
+        panel.addEventListener('touchmove',  e => pointAt(e.touches[0].clientX, e.touches[0].clientY), { passive: true });
+        panel.addEventListener('touchend', clearPoint, { passive: true });
+
+        function step() {
+            bMouseVel *= 0.88;
+            const excitement = Math.min(bMouseVel / 22, 1);
+            const SEP = 32, ALN = 90, COH = 90, MSE = 140;
+
+            for (const b of boids) {
+                let sx=0,sy=0,sn=0, ax=0,ay=0,an=0, cx=0,cy=0,cn=0;
+                for (const o of boids) {
+                    if (o === b) continue;
+                    const dx = b.x-o.x, dy = b.y-o.y;
+                    const d  = Math.hypot(dx, dy);
+                    if (d < SEP && d > 0) { sx+=dx/d; sy+=dy/d; sn++; }
+                    if (d < ALN)          { ax+=o.vx;  ay+=o.vy;  an++; }
+                    if (d < COH)          { cx+=o.x;   cy+=o.y;   cn++; }
+                }
+                if (sn) { b.vx += (sx/sn)*0.55;          b.vy += (sy/sn)*0.55; }
+                if (an) { b.vx += (ax/an - b.vx)*0.028;  b.vy += (ay/an - b.vy)*0.028; }
+                if (cn) { b.vx += (cx/cn - b.x)*0.0004;  b.vy += (cy/cn - b.y)*0.0004; }
+
+                const md = Math.hypot(b.x - bMouse.x, b.y - bMouse.y);
+                let localExcitement = excitement;
+                if (md < MSE && md > 0) {
+                    const t = 1 - md / MSE;
+                    const push = t * (0.8 + excitement * 2.5);
+                    b.vx += ((b.x - bMouse.x) / md) * push;
+                    b.vy += ((b.y - bMouse.y) / md) * push;
+                    localExcitement = Math.max(excitement, t * 0.9);
+                }
+
+                b.wa += (Math.random() - 0.5) * 0.12;
+                b.vx += Math.cos(b.wa) * 0.008;
+                b.vy += Math.sin(b.wa) * 0.008;
+
+                const maxSpd = 0.75 + localExcitement * 2.4;
+                const minSpd = 0.18 + localExcitement * 0.25;
+                const sp = Math.hypot(b.vx, b.vy);
+                if (sp > maxSpd) {
+                    const ease = maxSpd / sp;
+                    b.vx *= 0.93 + ease * 0.07;
+                    b.vy *= 0.93 + ease * 0.07;
+                }
+                if (sp < minSpd && sp > 0) { b.vx=b.vx/sp*minSpd; b.vy=b.vy/sp*minSpd; }
+                if (sp < 0.001) { b.vx=Math.cos(b.wa)*minSpd; b.vy=Math.sin(b.wa)*minSpd; }
+
+                b.x = (b.x + b.vx + W) % W;
+                b.y = (b.y + b.vy + H) % H;
+            }
+        }
+
+        function draw() {
+            bctx.fillStyle = 'rgb(230,226,219)';
+            bctx.fillRect(0, 0, W, H);
+            for (const b of boids) {
+                const angle = Math.atan2(b.vy, b.vx);
+                const sp    = Math.hypot(b.vx, b.vy);
+                const scale = 0.7 + Math.min(sp / 2, 1) * 0.5;
+                const alpha = 0.35 + Math.min(sp / 2, 1) * 0.55;
+                bctx.save();
+                bctx.translate(b.x, b.y);
+                bctx.rotate(angle);
+                bctx.scale(scale, scale);
+                bctx.beginPath();
+                bctx.moveTo(10, 0); bctx.lineTo(-6, 4.5); bctx.lineTo(-6, -4.5);
+                bctx.closePath();
+                bctx.fillStyle   = b.color;
+                bctx.globalAlpha = alpha;
+                bctx.fill();
+                bctx.restore();
+            }
+            bctx.globalAlpha = 1;
+        }
+
+        function loop() { step(); draw(); raf = requestAnimationFrame(loop); }
+
+        register('boids', {
+            el: panel,
+            resize,
+            start() { if (!raf) loop(); },
+            stop()  { if (raf) { cancelAnimationFrame(raf); raf = null; } },
+            still() { if (W) draw(); }
+        });
+    })();
+
+    // ═══════════════════════════════════════════════
+    //  WEBGL LINES (loaded separately; failure only hides this panel)
+    // ═══════════════════════════════════════════════
+
+    function linesFailed() {
+        toysEl.classList.add('no-lines');
+        if (chosen === 'lines') choose('boids');
+    }
+
+    const vertex = `
+        attribute vec3 position; attribute vec3 next; attribute vec3 prev;
+        attribute vec2 uv; attribute float side;
+        uniform vec2 uResolution; uniform float uDPR; uniform float uThickness;
+        vec4 getPosition() {
+            vec2 aspect = vec2(uResolution.x / uResolution.y, 1.0);
+            vec2 nextScreen = next.xy * aspect;
+            vec2 prevScreen = prev.xy * aspect;
+            vec2 tangent = normalize(nextScreen - prevScreen);
+            vec2 normal = vec2(-tangent.y, tangent.x);
+            normal /= aspect;
+            normal *= 1.0 - pow(abs(uv.y - 0.5) * 1.9, 2.0);
+            float pixelWidth = 1.0 / (uResolution.y / uDPR);
+            normal *= pixelWidth * uThickness;
+            float dist = length(nextScreen - prevScreen);
+            normal *= smoothstep(0.0, 0.02, dist);
+            vec4 current = vec4(position, 1);
+            current.xy -= normal * side;
+            return current;
+        }
+        void main() { gl_Position = getPosition(); }
+    `;
+
+    (async function () {
+        let ogl;
+        try {
+            ogl = await import('https://cdn.jsdelivr.net/npm/ogl@0.0.32/dist/ogl.mjs');
+        } catch (err) { linesFailed(); return; }
+
+        try {
+            const { Polyline, Renderer, Transform, Vec3, Color } = ogl;
+            const panel = document.getElementById('lines-panel');
+
+            const renderer = new Renderer({ dpr: Math.min(window.devicePixelRatio || 1, 2) });
+            const gl = renderer.gl;
+            if (!gl) throw new Error('No WebGL');
+            panel.insertBefore(gl.canvas, panel.firstChild);
+            gl.clearColor(0.9, 0.886, 0.859, 1);
+
+            const scene = new Transform();
+            const lineObjs = PALETTE.map(color => {
+                const obj = {
+                    spring: rnd(0.02, 0.1),
+                    friction: rnd(0.7, 0.95),
+                    velocity: new Vec3(),
+                    offset: new Vec3(rnd(-0.02, 0.02))
+                };
+                obj.points = Array.from({ length: 20 }, () => new Vec3());
+                obj.polyline = new Polyline(gl, {
+                    points: obj.points, vertex,
+                    uniforms: {
+                        uColor:     { value: new Color(color) },
+                        uThickness: { value: rnd(14, 34) }
+                    }
+                });
+                obj.polyline.mesh.setParent(scene);
+                return obj;
+            });
+
+            // Where the lines head: the pointer while someone interacts, a gentle drift otherwise
+            const pointer = new Vec3();
+            const aim     = new Vec3();
+            const desired = new Vec3();
+            const tmp     = new Vec3();
+            let lastInteract = -Infinity;
+            const IDLE_MS = 2500;
+
+            function pointAt(clientX, clientY) {
+                const r = panel.getBoundingClientRect();
+                pointer.set(((clientX - r.left) / r.width) * 2 - 1, ((clientY - r.top) / r.height) * -2 + 1, 0);
+                lastInteract = performance.now();
+            }
+            panel.addEventListener('mousemove', e => pointAt(e.clientX, e.clientY));
+            panel.addEventListener('touchstart', e => pointAt(e.touches[0].clientX, e.touches[0].clientY), { passive: true });
+            panel.addEventListener('touchmove',  e => pointAt(e.touches[0].clientX, e.touches[0].clientY), { passive: true });
+
+            // Idle drift: a point wandering at a steady speed, steered back towards the middle
+            const drift = { x: rnd(-0.4, 0.4), y: rnd(-0.3, 0.3), heading: Math.random() * Math.PI * 2 };
+            const DRIFT_SPEED = 1.5; // panel half-widths per second
+            function driftPoint(dtSec) {
+                drift.heading += (Math.random() - 0.5) * 6 * dtSec;
+                const toCentre = Math.atan2(-drift.y, -drift.x);
+                const edge = Math.max(Math.abs(drift.x) / 0.7, Math.abs(drift.y) / 0.6);
+                if (edge > 0.6) {
+                    let diff = toCentre - drift.heading;
+                    diff = Math.atan2(Math.sin(diff), Math.cos(diff));
+                    drift.heading += diff * Math.min(1, (edge - 0.6) * 4) * 3 * dtSec;
+                }
+                drift.x += Math.cos(drift.heading) * DRIFT_SPEED * dtSec;
+                drift.y += Math.sin(drift.heading) * DRIFT_SPEED * dtSec;
+                desired.set(drift.x, drift.y, 0);
+            }
+
+            function step(dtSec) {
+                if (performance.now() - lastInteract < IDLE_MS) {
+                    desired.copy(pointer);
+                    drift.x = pointer.x; drift.y = pointer.y;   // drift carries on from where the pointer left
+                } else {
+                    driftPoint(dtSec);
+                }
+                aim.lerp(desired, 0.2);
+                lineObjs.forEach(obj => {
+                    for (let i = obj.points.length - 1; i >= 0; i--) {
+                        if (!i) {
+                            tmp.copy(aim).add(obj.offset).sub(obj.points[i]).multiply(obj.spring);
+                            obj.velocity.add(tmp).multiply(obj.friction);
+                            obj.points[i].add(obj.velocity);
+                        } else {
+                            obj.points[i].lerp(obj.points[i - 1], 0.9);
+                        }
+                    }
+                    obj.polyline.updateGeometry();
+                });
+            }
+
+            let raf = null, last = 0;
+            function loop(now) {
+                raf = requestAnimationFrame(loop);
+                const dt = last ? Math.min((now - last) / 1000, 0.05) : 1 / 60;
+                last = now;
+                step(dt);
+                renderer.render({ scene });
+            }
+
+            // Start the drift mid-path so the first frame is never empty
+            driftPoint(0); aim.copy(desired);
+            for (let i = 0; i < 90; i++) step(1 / 60);
+
+            let W = 0, H = 0;
+            register('lines', {
+                el: panel,
+                resize() {
+                    const w = panel.offsetWidth, h = panel.offsetHeight;
+                    if (!w || !h || (w === W && h === H)) return;
+                    W = w; H = h;
+                    renderer.setSize(w, h);
+                    lineObjs.forEach(l => l.polyline.resize());
+                    renderer.render({ scene });
+                },
+                start() { if (!raf) { last = 0; raf = requestAnimationFrame(loop); } },
+                stop()  { if (raf) { cancelAnimationFrame(raf); raf = null; } },
+                still() { if (W) renderer.render({ scene }); }
+            });
+        } catch (err) {
+            linesFailed();
+        }
+    })();
+
+    // ═══════════════════════════════════════════════
+    //  ASTEROIDS GAME
+    //  Never starts by itself. Keys only work while it is open.
+    // ═══════════════════════════════════════════════
+
+    const gamePanel  = document.getElementById('snake-panel');
+    const gameCanvas = document.getElementById('snake-canvas');
+    const chrome     = document.getElementById('snake-chrome');
+    const winBtn     = document.getElementById('snake-win-btn');
+    const scrim      = document.getElementById('snake-scrim');
+    const scoreEl    = document.getElementById('snake-score');
+    const tipEl      = document.getElementById('snake-tip');
+    const gctx       = gameCanvas.getContext('2d');
+
+    let GW = 0, GH = 0;
+    let ship = null, bullets = [], asteroids = [], lives = 0, score = 0, highScore = 0, wave = 1;
+    let state = 'closed', gRAF = null, gLastT = 0;
+    let keys = {};
+    let lastFire = 0;
+    const FIRE_RATE = 220;
+    let expanded = false;
+    let touchMode = false;
+    let lastPointerType = 'mouse';
+
+    function calcGameSize() {
+        const body = gamePanel.querySelector('.snake-body');
+        const r    = body.getBoundingClientRect();
+        return { w: Math.max(200, Math.floor(r.width - 28)),
+                 h: Math.max(160, Math.floor(r.height - 28)) };
+    }
+
+    function setState(s) {
+        state = s;
+        gamePanel.classList.toggle('is-playing', s === 'playing');
+    }
+
+    function initGame() {
+        const { w, h } = calcGameSize();
+        gameCanvas.width = GW = w;
+        gameCanvas.height = GH = h;
+        lives = 3; score = 0; wave = 1;
+        bullets = []; keys = {};
+        releaseTouchButtons();
+        setState('waiting');
+        scoreEl.textContent = 'score: 0';
+        tipEl.textContent   = touchMode ? 'tap to play' : '← ↑ →  space to play';
+        spawnShip();
+        spawnWave();
+        drawGame();
+    }
+
+    function startPlaying() {
+        if (state === 'dead') initGame();
+        setState('playing'); gLastT = 0; tipEl.textContent = '';
+    }
+
+    function spawnShip() {
+        ship = { x: GW/2, y: GH/2, vx: 0, vy: 0,
+                 angle: -Math.PI/2, thrusting: false,
+                 invincible: true, invTimer: 140 };
+    }
+
+    function spawnWave() {
+        asteroids = [];
+        const count = 2 + wave;
+        for (let i = 0; i < count; i++) {
+            let x, y;
+            do { x = Math.random()*GW; y = Math.random()*GH; }
+            while (Math.hypot(x - GW/2, y - GH/2) < 80);
+            makeAsteroid(x, y, 'large');
+        }
+    }
+
+    function makeAsteroid(x, y, size, vx, vy) {
+        const radii  = { large: 34, medium: 19, small: 9 };
+        const speeds = { large: 0.55, medium: 1.0, small: 1.7 };
+        const R = radii[size];
+        const spd = speeds[size] * rnd(0.7, 1.3);
+        const ang = Math.random() * Math.PI * 2;
+        const sides = size === 'large' ? 11 : size === 'medium' ? 8 : 6;
+        const pts = Array.from({ length: sides }, (_, i) => {
+            const a = (i / sides) * Math.PI * 2;
+            const d = R * rnd(0.65, 1.0);
+            return { x: Math.cos(a)*d, y: Math.sin(a)*d };
+        });
+        asteroids.push({
+            x, y,
+            vx: vx != null ? vx : Math.cos(ang)*spd,
+            vy: vy != null ? vy : Math.sin(ang)*spd,
+            size, radius: R, pts,
+            angle: 0, spin: (Math.random()-0.5)*0.035,
+            color: PALETTE[Math.floor(Math.random()*PALETTE.length)]
+        });
+    }
+
+    function splitAsteroid(i) {
+        const ast = asteroids.splice(i, 1)[0];
+        score += ast.size === 'large' ? 20 : ast.size === 'medium' ? 50 : 100;
+        if (score > highScore) highScore = score;
+        scoreEl.textContent = `score: ${score}  ·  best: ${highScore}`;
+        const next = ast.size === 'large' ? 'medium' : ast.size === 'medium' ? 'small' : null;
+        if (next) { makeAsteroid(ast.x, ast.y, next); makeAsteroid(ast.x, ast.y, next); }
+    }
+
+    function tryFire() {
+        const now = Date.now();
+        if (now - lastFire <= FIRE_RATE) return;
+        lastFire = now;
+        bullets.push({
+            x: ship.x + Math.cos(ship.angle)*15,
+            y: ship.y + Math.sin(ship.angle)*15,
+            vx: Math.cos(ship.angle)*9 + ship.vx*0.4,
+            vy: Math.sin(ship.angle)*9 + ship.vy*0.4,
+            life: 52
+        });
+    }
+
+    function gameStep(ts) {
+        if (!expanded) { gRAF = null; return; }
+        gRAF = requestAnimationFrame(gameStep);
+        const dt = gLastT ? Math.min((ts - gLastT) / 16.67, 3) : 1;
+        gLastT = ts;
+        if (state !== 'playing') { drawGame(); return; }
+
+        // Rotate, thrust, fire
+        if (keys['ArrowLeft'])  ship.angle -= 0.058 * dt;
+        if (keys['ArrowRight']) ship.angle += 0.058 * dt;
+        ship.thrusting = !!keys['ArrowUp'];
+        if (ship.thrusting) {
+            ship.vx += Math.cos(ship.angle) * 0.2 * dt;
+            ship.vy += Math.sin(ship.angle) * 0.2 * dt;
+        }
+        if (keys[' ']) tryFire();
+        const spd = Math.hypot(ship.vx, ship.vy);
+        if (spd > 6) { ship.vx = ship.vx/spd*6; ship.vy = ship.vy/spd*6; }
+        ship.vx *= 0.988; ship.vy *= 0.988;
+        ship.x = (ship.x + ship.vx*dt + GW) % GW;
+        ship.y = (ship.y + ship.vy*dt + GH) % GH;
+        if (ship.invincible) { ship.invTimer -= dt; if (ship.invTimer <= 0) ship.invincible = false; }
+
+        // Asteroids
+        for (const a of asteroids) {
+            a.x = (a.x + a.vx*dt + GW) % GW;
+            a.y = (a.y + a.vy*dt + GH) % GH;
+            a.angle += a.spin * dt;
+        }
+
+        // Bullets
+        for (let i = bullets.length-1; i >= 0; i--) {
+            const b = bullets[i];
+            b.x = (b.x + b.vx*dt + GW) % GW;
+            b.y = (b.y + b.vy*dt + GH) % GH;
+            b.life -= dt;
+            if (b.life <= 0) bullets.splice(i, 1);
+        }
+
+        // Bullet vs asteroid
+        outer: for (let bi = bullets.length-1; bi >= 0; bi--) {
+            for (let ai = asteroids.length-1; ai >= 0; ai--) {
+                if (Math.hypot(bullets[bi].x - asteroids[ai].x, bullets[bi].y - asteroids[ai].y) < asteroids[ai].radius) {
+                    bullets.splice(bi, 1);
+                    splitAsteroid(ai);
+                    break outer;
+                }
+            }
+        }
+
+        // Ship vs asteroid
+        if (!ship.invincible) {
+            for (let ai = asteroids.length-1; ai >= 0; ai--) {
+                if (Math.hypot(ship.x - asteroids[ai].x, ship.y - asteroids[ai].y) < asteroids[ai].radius + 7) {
+                    lives--;
+                    if (lives <= 0) {
+                        setState('dead');
+                        releaseTouchButtons();
+                        tipEl.textContent = touchMode ? 'tap to restart' : 'any key to restart';
+                    }
+                    else { spawnShip(); }
+                    break;
+                }
+            }
+        }
+
+        // Next wave
+        if (asteroids.length === 0) { wave++; spawnWave(); }
+
+        drawGame();
+    }
+
+    function drawGame() {
+        if (!GW) return;
+        gctx.fillStyle = '#0d0b0a';
+        gctx.fillRect(0, 0, GW, GH);
+
+        // Asteroids
+        for (const a of asteroids) {
+            gctx.save();
+            gctx.translate(a.x, a.y);
+            gctx.rotate(a.angle);
+            gctx.beginPath();
+            a.pts.forEach((p, i) => i ? gctx.lineTo(p.x, p.y) : gctx.moveTo(p.x, p.y));
+            gctx.closePath();
+            gctx.strokeStyle = a.color; gctx.lineWidth = 1.5; gctx.globalAlpha = 0.9;
+            gctx.stroke();
+            gctx.fillStyle = a.color; gctx.globalAlpha = 0.07; gctx.fill();
+            gctx.globalAlpha = 1;
+            gctx.restore();
+        }
+
+        // Bullets
+        gctx.fillStyle = '#e09f7d';
+        for (const b of bullets) {
+            gctx.beginPath(); gctx.arc(b.x, b.y, 2, 0, Math.PI*2); gctx.fill();
+        }
+
+        // Ship (blink when invincible)
+        if (ship && !(ship.invincible && Math.floor(Date.now()/80)%2)) {
+            gctx.save();
+            gctx.translate(ship.x, ship.y);
+            gctx.rotate(ship.angle);
+            if (ship.thrusting && state === 'playing') {
+                gctx.strokeStyle = '#e09f7d'; gctx.lineWidth = 1.5;
+                gctx.globalAlpha = 0.6 + Math.random()*0.4;
+                gctx.beginPath();
+                gctx.moveTo(-8, 5); gctx.lineTo(-14 - Math.random()*8, 0); gctx.lineTo(-8, -5);
+                gctx.stroke(); gctx.globalAlpha = 1;
+            }
+            gctx.strokeStyle = '#ec4067'; gctx.lineWidth = 1.8;
+            gctx.beginPath();
+            gctx.moveTo(13, 0); gctx.lineTo(-8, 7); gctx.lineTo(-5, 0); gctx.lineTo(-8, -7);
+            gctx.closePath(); gctx.stroke();
+            gctx.restore();
+        }
+
+        // Lives (mini ships top-left)
+        for (let i = 0; i < lives; i++) {
+            gctx.save(); gctx.translate(12 + i*18, 13); gctx.rotate(-Math.PI/2);
+            gctx.strokeStyle = '#ec4067'; gctx.lineWidth = 1.2; gctx.globalAlpha = 0.65;
+            gctx.beginPath();
+            gctx.moveTo(7,0); gctx.lineTo(-4,3.5); gctx.lineTo(-2.5,0); gctx.lineTo(-4,-3.5);
+            gctx.closePath(); gctx.stroke(); gctx.restore();
+        }
+        gctx.globalAlpha = 1;
+
+        // Score & wave — top right
+        gctx.textAlign = 'right';
+        gctx.font = 'bold 18px Inter,sans-serif';
+        gctx.fillStyle = 'rgba(240,236,228,0.9)';
+        gctx.fillText(score, GW - 12, 24);
+        if (wave > 1) {
+            gctx.font = '10px Inter,sans-serif';
+            gctx.fillStyle = 'rgba(154,145,138,0.5)';
+            gctx.fillText(`wave ${wave}`, GW - 12, 38);
+        }
+        if (highScore > 0 && state === 'playing') {
+            gctx.font = '9px Inter,sans-serif';
+            gctx.fillStyle = 'rgba(154,145,138,0.3)';
+            gctx.fillText(`best ${highScore}`, GW - 12, wave > 1 ? 52 : 38);
+        }
+
+        // Overlays
+        if (state === 'waiting' || state === 'dead') {
+            gctx.fillStyle = 'rgba(13,11,10,0.65)';
+            gctx.fillRect(0, 0, GW, GH);
+            gctx.textAlign = 'center';
+            if (state === 'dead') {
+                gctx.font = 'bold 15px Inter,sans-serif'; gctx.fillStyle = '#ec4067';
+                gctx.fillText('GAME OVER', GW/2, GH/2 - 22);
+                gctx.font = '13px Inter,sans-serif'; gctx.fillStyle = 'rgba(240,236,228,0.8)';
+                gctx.fillText(`score: ${score}`, GW/2, GH/2 - 2);
+                if (score === highScore && score > 0) {
+                    gctx.font = '10px Inter,sans-serif'; gctx.fillStyle = '#e09f7d';
+                    gctx.fillText('new best!', GW/2, GH/2 + 14);
+                }
+                gctx.font = '10px Inter,sans-serif'; gctx.fillStyle = 'rgba(154,145,138,0.6)';
+                gctx.fillText(touchMode ? 'tap to restart  ·  × to close' : 'any key to restart  ·  esc to close', GW/2, GH/2 + 30);
+            } else if (touchMode) {
+                gctx.font = '13px Inter,sans-serif'; gctx.fillStyle = 'rgba(240,236,228,0.85)';
+                gctx.fillText('tap to play', GW/2, GH/2 - 10);
+                gctx.font = '10px Inter,sans-serif'; gctx.fillStyle = '#9a918a';
+                gctx.fillText('◀ ▶ turn   ▲ thrust   ● fire', GW/2, GH/2 + 10);
+            } else {
+                gctx.font = '11px Inter,sans-serif'; gctx.fillStyle = '#9a918a';
+                gctx.fillText('← ↑ →   rotate & thrust', GW/2, GH/2 - 12);
+                gctx.fillText('space   fire', GW/2, GH/2 + 6);
+                gctx.font = '9px Inter,sans-serif'; gctx.fillStyle = 'rgba(154,145,138,0.4)';
+                gctx.fillText('esc to close', GW/2, GH/2 + 24);
+            }
+        }
+    }
+
+    // Keyboard: only while the game is open
+    window.addEventListener('keydown', e => {
+        if (!expanded) return;
+        if (e.key === 'Escape') { setExpanded(false); return; }
+        if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key)) e.preventDefault();
+        keys[e.key] = true;
+        if ((state === 'waiting' || state === 'dead') &&
+            ['ArrowUp','ArrowLeft','ArrowRight',' '].includes(e.key)) {
+            startPlaying();
+        }
+    });
+    window.addEventListener('keyup', e => { keys[e.key] = false; });
+
+    // Touch controls: hold to turn, thrust or fire
+    const touchBtns = document.querySelectorAll('.touch-btn');
+    function releaseTouchButtons() {
+        touchBtns.forEach(b => b.classList.remove('is-down'));
+    }
+    touchBtns.forEach(btn => {
+        const k = btn.dataset.key;
+        const down = e => { e.preventDefault(); keys[k] = true; btn.classList.add('is-down'); };
+        const up   = () => { keys[k] = false; btn.classList.remove('is-down'); };
+        btn.addEventListener('pointerdown', down);
+        btn.addEventListener('pointerup', up);
+        btn.addEventListener('pointercancel', up);
+        btn.addEventListener('pointerleave', up);
+        btn.addEventListener('contextmenu', e => e.preventDefault());
+    });
+
+    // Tap the game area to start or restart
+    gamePanel.querySelector('.snake-body').addEventListener('pointerdown', () => {
+        if (expanded && (state === 'waiting' || state === 'dead')) startPlaying();
+    });
+
+    // Open / close
+    function setExpanded(val) {
+        expanded = val;
+        if (val) touchMode = lastPointerType === 'touch' || lastPointerType === 'pen' ||
+                             window.matchMedia('(hover: none) and (pointer: coarse)').matches;
+        gamePanel.classList.toggle('touch-mode', val && touchMode);
+        gamePanel.classList.toggle('is-expanded', expanded);
+        scrim.classList.toggle('visible', expanded);
+        document.body.style.overflow = expanded ? 'hidden' : '';
+        keys = {};
+        if (expanded) {
+            setTimeout(() => {
+                initGame();
+                if (!gRAF) { gLastT = 0; gRAF = requestAnimationFrame(gameStep); }
+            }, 20);
+        } else {
+            setState('closed');
+            releaseTouchButtons();
+            if (gRAF) { cancelAnimationFrame(gRAF); gRAF = null; }
+            chrome.focus({ preventScroll: true });
+        }
+    }
+
+    document.addEventListener('pointerdown', e => { lastPointerType = e.pointerType || 'mouse'; }, true);
+
+    chrome.addEventListener('click', () => { if (!expanded) setExpanded(true); });
+    chrome.addEventListener('keydown', e => {
+        if (!expanded && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); lastPointerType = 'keyboard'; setExpanded(true); }
+    });
+    winBtn.addEventListener('click', e => { e.stopPropagation(); setExpanded(false); });
+    scrim.addEventListener('click', () => setExpanded(false));
+})();
+</script>
+
+</body>
+</html>
