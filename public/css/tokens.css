@@ -112,6 +112,7 @@
     --duration:      0.2s;
 
     /* ── Layer order ── */
+    --layer-card-link: 1;
     --layer-label: 10;
     --layer-scrim: 899;
     --layer-game:  900;

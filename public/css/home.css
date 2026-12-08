@@ -342,7 +342,20 @@ body.is-game-open { overflow: hidden; }
     color: inherit;
     transition: background var(--duration), border-color var(--duration);
 }
-a.project-card:hover { background: var(--color-surface-hover); border-color: var(--color-border-strong); }
+a.project-card:hover,
+.project-card:has(.card-link:hover) { background: var(--color-surface-hover); border-color: var(--color-border-strong); }
+
+/* A card with links of its own (Fitness Dashboard) can't be one big <a>,
+   because links can't nest. Instead the name link stretches an invisible
+   ::after over the whole card, so a click anywhere, the screenshot
+   included, opens the write-up. The card's other links sit one layer
+   above it and still work on their own. Keyboard focus outlines the whole
+   card, like the cards that are links. */
+.project-card:has(.card-link) { position: relative; }
+.card-link { color: inherit; text-decoration: none; outline: none; }
+.card-link::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.project-card:has(.card-link:focus-visible) { outline: var(--focus-width) solid var(--color-accent); outline-offset: 2px; }
+.project-card:has(.card-link) .project-links a { position: relative; z-index: var(--layer-card-link); }
 
 /* Screenshot spot: add <figure class="project-shot"> after .project-text */
 .project-card:has(.project-shot) { grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr); }
@@ -359,7 +372,8 @@ a.project-card:hover { background: var(--color-surface-hover); border-color: var
     line-height: 1.2;
 }
 .arrow { color: var(--color-accent); transition: margin var(--duration); }
-a.project-card:hover .project-name .arrow { margin-left: 6px; }
+a.project-card:hover .project-name .arrow,
+.card-link:hover .arrow { margin-left: 6px; }
 
 .project-desc {
     font-size: var(--text-base);
