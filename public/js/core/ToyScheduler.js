@@ -9,9 +9,11 @@
  *   - its panel is on screen
  *   - the browser tab is visible
  *   - the visitor hasn't asked for reduced motion
+ *   - the visitor hasn't pressed pause
  *
  * With reduced motion on, a toy that would otherwise be showing draws a
- * single still frame instead, so the panel is never blank.
+ * single still frame instead, so the panel is never blank. Pausing simply
+ * stops the toys where they are; stop() leaves the last frame on screen.
  *
  * Ownership: the scheduler owns its observers and listeners and releases
  * them in dispose(). It does not own the toys. main.js created them, so
@@ -67,6 +69,7 @@ export class ToyScheduler {
     #intersectionObserver = null;
     /** @type {ResizeObserver | null} */
     #resizeObserver = null;
+    #isPaused = false;
     #listeners = new AbortController();
     #isDisposed = false;
 
@@ -125,6 +128,49 @@ export class ToyScheduler {
         this.update();
     }
 
+    /**
+     * Stops a toy for good, for example after its WebGL context was lost
+     * and didn't come back. The caller still owns the toy and disposes it.
+     * @param {ToyNameValue} name
+     */
+    remove(name) {
+        for (const [element, entry] of this.#byElement) {
+            if (entry.name !== name) continue;
+            if (entry.isRunning) entry.toy.stop();
+            entry.isRunning = false;
+            this.#intersectionObserver?.unobserve(element);
+            this.#resizeObserver?.unobserve(element);
+            this.#byElement.delete(element);
+        }
+    }
+
+    /**
+     * The pause button's state. Paused toys keep their last frame.
+     * @param {boolean} isPaused
+     */
+    setPaused(isPaused) {
+        this.#isPaused = isPaused;
+        this.update();
+    }
+
+    /** @returns {boolean} */
+    get isPaused() {
+        return this.#isPaused;
+    }
+
+    /**
+     * Whether a toy with this name is being managed and currently animating.
+     * For tests and debugging; nothing on the page needs it.
+     * @param {ToyNameValue} name
+     * @returns {boolean}
+     */
+    isRunning(name) {
+        for (const entry of this.#byElement.values()) {
+            if (entry.name === name) return entry.isRunning;
+        }
+        return false;
+    }
+
     /** Re-checks every toy and starts or stops it as needed. */
     update() {
         if (this.#isDisposed) return;
@@ -133,7 +179,7 @@ export class ToyScheduler {
 
         for (const entry of this.#byElement.values()) {
             const showing = this.#isChosen(entry.name) && entry.toy.element.offsetWidth > 0;
-            const shouldRun = showing && entry.isOnScreen && tabVisible && !reducedMotion;
+            const shouldRun = showing && entry.isOnScreen && tabVisible && !reducedMotion && !this.#isPaused;
 
             if (shouldRun && !entry.isRunning) {
                 entry.isRunning = true;

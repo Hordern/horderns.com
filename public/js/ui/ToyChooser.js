@@ -11,6 +11,10 @@
  *
  * On larger screens the chooser is hidden by CSS and its choice is ignored
  * by the scheduler, so it can stay alive without getting in the way.
+ *
+ * A toy that can't run (no WebGL, a broken canvas) is left out: its button
+ * is hidden, and if it was the current choice the chooser moves on to the
+ * first toy that still works.
  */
 import { parseToyName } from '../core/ToyName.js';
 
@@ -25,6 +29,8 @@ export class ToyChooser {
     #onChoose;
     /** @type {ToyNameValue} */
     #choice;
+    /** @type {Set<ToyNameValue>} Toys that couldn't start. */
+    #leftOut = new Set();
     #listeners = new AbortController();
 
     /**
@@ -61,8 +67,38 @@ export class ToyChooser {
         this.#onChoose(name);
     }
 
+    /** @returns {boolean} Whether any toy is still available. */
+    get hasChoices() {
+        return this.#available().length > 0;
+    }
+
+    /**
+     * Hides a toy's button for good. If it was chosen, picks the first toy
+     * that is still available, in the order the buttons appear.
+     * @param {ToyNameValue} name
+     */
+    leaveOut(name) {
+        this.#leftOut.add(name);
+        for (const button of this.#buttons) {
+            if (button.dataset.toy === name) button.hidden = true;
+        }
+        const next = this.#available()[0];
+        if (this.#choice === name && next) this.choose(next);
+    }
+
     dispose() {
         this.#listeners.abort();
+    }
+
+    /** @returns {ToyNameValue[]} */
+    #available() {
+        /** @type {ToyNameValue[]} */
+        const names = [];
+        for (const button of this.#buttons) {
+            const name = parseToyName(button.dataset.toy);
+            if (name && !this.#leftOut.has(name)) names.push(name);
+        }
+        return names;
     }
 
     #show() {

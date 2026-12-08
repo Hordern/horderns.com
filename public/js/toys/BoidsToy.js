@@ -88,6 +88,9 @@ const BOIDS_CONFIG = Object.freeze({
     /** Speed at which the size and opacity boosts are full. */
     fullBoostSpeedPxPerSec: 120,
 
+    /** Drawing above 2x costs fill rate for no visible gain, as in the lines. */
+    maxPixelRatio: 2,
+
     /** Longest step we simulate; a background tab can return a huge gap. */
     maxStepSec: 0.05,
     /** Step used for the first frame, when there is no previous time. */
@@ -190,7 +193,7 @@ export class BoidsToy extends Toy {
         const heightPx = this.element.offsetHeight;
         // The device pixel ratio can change too, for example when the window
         // moves to another screen, so it is re-read here rather than cached.
-        const pixelRatio = window.devicePixelRatio || 1;
+        const pixelRatio = Math.min(window.devicePixelRatio || 1, BOIDS_CONFIG.maxPixelRatio);
         if (!widthPx || !heightPx) return;
         if (widthPx === this.#widthPx && heightPx === this.#heightPx && pixelRatio === this.#pixelRatio) return;
 
@@ -278,6 +281,8 @@ export class BoidsToy extends Toy {
         panel.addEventListener('touchstart', event => this.#pointAtTouch(event), passive);
         panel.addEventListener('touchmove', event => this.#pointAtTouch(event), passive);
         panel.addEventListener('touchend', () => this.#clearPointer(), passive);
+        // The browser takes the touch over (to scroll, say): treat it as lifted.
+        panel.addEventListener('touchcancel', () => this.#clearPointer(), passive);
     }
 
     /** @param {TouchEvent} event */

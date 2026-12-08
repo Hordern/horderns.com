@@ -51,17 +51,40 @@ body {
 
 .blurb strong { color: var(--color-text); font-weight: 400; }
 
-/* ── Toys: lines and boids side by side, asteroids below ── */
-.toys { display: flex; flex-direction: column; gap: var(--space-md); }
+/* ── Toys: lines and boids side by side, asteroids below ──
+   A grid with named areas, so the pause button can sit beside the
+   asteroids bar on larger screens and beside the chooser on phones
+   without being in the markup twice. */
+.toys {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+        "panels    panels"
+        "asteroids pause";
+    align-items: center;
+    gap: var(--space-md);
+}
+.toys[hidden] { display: none; }
+.toy-chooser   { grid-area: chooser; }
+.toy-grid      { grid-area: panels; }
+.asteroids-wrap { grid-area: asteroids; }
+.toy-pause     { grid-area: pause; justify-self: end; }
 
 .toy-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: var(--space-md);
 }
-.toys.no-lines .toy-grid { grid-template-columns: 1fr; }
-.toys.no-lines #lines-panel { display: none !important; }
-.toys.no-lines .toy-chooser [data-toy="lines"] { display: none; }
+
+/* A toy that couldn't start is left out (main.js adds .no-<toy>). The
+   chooser hides its own button. */
+.toys.no-lines #lines-panel,
+.toys.no-boids #boids-panel,
+.toys.no-asteroids .asteroids-wrap { display: none !important; }
+.toys.no-lines .toy-grid,
+.toys.no-boids .toy-grid { grid-template-columns: 1fr; }
+.toys.no-lines.no-boids .toy-grid,
+.toys.no-lines.no-boids .toy-pause { display: none; }
 
 .toy-panel {
     height: 230px;
@@ -116,6 +139,25 @@ body {
 }
 .toy-chooser button[aria-pressed="true"] { color: var(--color-text); border-bottom-color: var(--color-accent); }
 .toy-chooser button:focus-visible { outline: var(--focus-width) solid var(--color-accent); outline-offset: 2px; border-radius: 2px; }
+
+/* Pause / play for the lines and boids: as quiet as the chooser */
+.toy-pause {
+    font: inherit;
+    font-size: var(--text-xs);
+    font-weight: 400;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+    background: none;
+    border: none;
+    padding: var(--space-xs) 2px 6px;
+    cursor: pointer;
+    transition: color var(--duration);
+}
+.toy-pause:hover { color: var(--color-text); }
+.toy-pause:focus-visible { outline: var(--focus-width) solid var(--color-accent); outline-offset: 2px; border-radius: 2px; }
+/* With reduced motion nothing moves, so there is nothing to pause. */
+@media (prefers-reduced-motion: reduce) { .toy-pause { display: none; } }
 
 /* ── Asteroids ──
    Two parts: a play button that sits on the page, and the game window, a
@@ -279,7 +321,15 @@ body.is-game-open { overflow: hidden; }
 
 /* ── Phones: one panel with a chooser ── */
 @media (max-width: 767.98px) {
+    .toys {
+        grid-template-areas:
+            "chooser   pause"
+            "panels    panels"
+            "asteroids asteroids";
+    }
     .toy-chooser { display: flex; gap: 18px; }
+    /* Asteroids isn't paused by it, so it steps aside while that's chosen. */
+    .toys[data-toy="asteroids"] .toy-pause { visibility: hidden; }
     .toy-grid { grid-template-columns: 1fr; }
     .toy-panel { height: 260px; display: none; }
     .toy-label { display: none; }

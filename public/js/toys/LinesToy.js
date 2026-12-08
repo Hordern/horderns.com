@@ -14,9 +14,16 @@
  *
  * Drawing uses WebGL through OGL's Polyline, which turns each chain into a
  * triangle strip. The vertex shader below gives the strip its thickness and
- * tapers it towards both ends. OGL is loaded from a CDN at a pinned
- * version, and only this file knows about it. If it can't load, or WebGL
- * isn't available, main.js simply leaves this toy out.
+ * tapers it towards both ends. OGL is a pinned copy hosted with the site
+ * (js/vendor/ogl/), and only this file knows about it. If it can't load,
+ * or WebGL isn't available, main.js simply leaves this toy out.
+ *
+ * Context loss: the browser can take a WebGL context away at any time (a
+ * GPU reset, a driver update, too many contexts open). Everything OGL made
+ * on the GPU is gone at that point. This toy asks for the context back
+ * and, when it returns, rebuilds its renderer and ribbons on the same
+ * canvas and carries on. If it doesn't come back within a few seconds, it
+ * tells main.js through onContextGone, which hides the panel.
  *
  * Time: the spring maths was tuned at one step per 60 Hz frame. Rather than
  * re-derive it for variable steps, the simulation runs at a fixed 60 steps
@@ -52,7 +59,7 @@ import { randomAngleRad, randomBetween, randomSigned } from '../core/random.js';
  * }} OglRenderer
  *
  * @typedef {{
- *   Renderer: new (options: { dpr: number }) => OglRenderer,
+ *   Renderer: new (options: { dpr: number, canvas?: HTMLCanvasElement }) => OglRenderer,
  *   Transform: new () => object,
  *   Polyline: new (gl: WebGLRenderingContext, options: {
  *     points: OglVec3[], vertex: string,
@@ -63,8 +70,12 @@ import { randomAngleRad, randomBetween, randomSigned } from '../core/random.js';
  * }} OglModule
  */
 
-/** Pinned so a new release can't change the page under us. */
-const OGL_URL = 'https://cdn.jsdelivr.net/npm/ogl@0.0.32/dist/ogl.mjs';
+/**
+ * OGL 0.0.32, copied unchanged into the site so a CDN outage or a new
+ * release can't change the page. See js/vendor/ogl/SOURCE.txt. Relative to
+ * this file; the homepage's import map adds the release number.
+ */
+const OGL_PATH = '../vendor/ogl/ogl.mjs';
 
 const LINES_CONFIG = Object.freeze({
     pointsPerLine: 20,
@@ -111,6 +122,9 @@ const LINES_CONFIG = Object.freeze({
     stepSec: 1 / 60,
     /** At most this many catch-up steps per frame, after a long pause. */
     maxStepsPerFrame: 4,
+
+    /** How long to wait for a lost WebGL context to come back before giving up. */
+    contextRestoreWaitMs: 3000,
 });
 
 /**
@@ -179,20 +193,31 @@ class Line {
 
 export class LinesToy extends Toy {
     /**
-     * Loads OGL from the CDN. Kept here so no other file knows the library
-     * exists. Throws if the network or the CDN fails.
+     * Loads OGL. Kept here so no other file knows the library exists.
+     * Throws if the file can't be fetched.
      * @returns {Promise<OglModule>}
      */
     static async loadLibrary() {
-        return /** @type {OglModule} */ (await import(OGL_URL));
+        return /** @type {OglModule} */ (await import(OGL_PATH));
     }
 
+    /** @type {OglModule} */
+    #ogl;
+    /** @type {Palette} */
+    #palette;
+    /** Called once if the WebGL context is lost and doesn't come back. */
+    #onContextGone;
+
+    // Everything below lives on the GPU, so it is rebuilt after a context loss.
     /** @type {OglRenderer} */
     #renderer;
     /** @type {object} */
-    #scene;
+    #scene = {};
     /** @type {Line[]} */
     #lines = [];
+    #isContextLost = false;
+    /** @type {ReturnType<typeof setTimeout> | null} */
+    #giveUpTimer = null;
 
     /** Pointer position in clip space: -1 to 1, y up. */
     #pointer;
@@ -224,19 +249,16 @@ export class LinesToy extends Toy {
      * @param {HTMLElement} panel  The panel to draw in; the canvas is added to it.
      * @param {Palette} palette
      * @param {OglModule} ogl  From LinesToy.loadLibrary().
+     * @param {() => void} onContextGone  Called if WebGL is lost for good.
      */
-    constructor(panel, palette, ogl) {
+    constructor(panel, palette, ogl, onContextGone) {
         super(panel);
         const c = LINES_CONFIG;
-        this.#renderer = new ogl.Renderer({ dpr: Math.min(window.devicePixelRatio || 1, c.maxPixelRatio) });
+        this.#ogl = ogl;
+        this.#palette = palette;
+        this.#onContextGone = onContextGone;
+        this.#renderer = this.#build();
         const gl = this.#renderer.gl;
-        if (!gl) throw new Error('LinesToy needs WebGL.');
-
-        const background = new ogl.Color(palette.toyBackground);
-        gl.clearColor(background.r, background.g, background.b, 1);
-
-        this.#scene = new ogl.Transform();
-        for (const colour of palette.toys) this.#lines.push(new Line(ogl, gl, this.#scene, colour));
 
         this.#pointer = new ogl.Vec3();
         this.#aim = new ogl.Vec3();
@@ -252,6 +274,7 @@ export class LinesToy extends Toy {
         // failure never leaves a broken canvas on the page.
         panel.insertBefore(gl.canvas, panel.firstChild);
         this.#listenForPointer(panel);
+        this.#listenForContextLoss(gl.canvas);
     }
 
     /** @override */
@@ -292,6 +315,8 @@ export class LinesToy extends Toy {
         if (this.#isDisposed) return;
         this.#isDisposed = true;
         this.stop();
+        if (this.#giveUpTimer !== null) clearTimeout(this.#giveUpTimer);
+        this.#giveUpTimer = null;
         this.#listeners.abort();
         this.#renderer.gl.canvas.remove();
         // Ask the browser to free the GPU context now rather than whenever
@@ -302,6 +327,8 @@ export class LinesToy extends Toy {
     /** @param {number} nowMs */
     #onFrame = nowMs => {
         this.#frameId = requestAnimationFrame(this.#onFrame);
+        // Nothing can be drawn without a context; wait for it to return.
+        if (this.#isContextLost) return;
         const c = LINES_CONFIG;
         this.#pendingSec += this.#lastFrameMs ? (nowMs - this.#lastFrameMs) / 1000 : c.stepSec;
         this.#lastFrameMs = nowMs;
@@ -317,6 +344,71 @@ export class LinesToy extends Toy {
         if (steps === c.maxStepsPerFrame) this.#pendingSec = 0;
         this.#render();
     };
+
+    /**
+     * Creates the renderer, scene and ribbons: everything that lives on the
+     * GPU. Called once at startup with no canvas (OGL makes one), and again
+     * with the existing canvas after a lost context comes back.
+     * @param {HTMLCanvasElement} [canvas]
+     * @returns {OglRenderer}
+     */
+    #build(canvas) {
+        const ogl = this.#ogl;
+        const dpr = Math.min(window.devicePixelRatio || 1, LINES_CONFIG.maxPixelRatio);
+        const renderer = new ogl.Renderer({ dpr, canvas });
+        const gl = renderer.gl;
+        if (!gl) throw new Error('LinesToy needs WebGL.');
+
+        const background = new ogl.Color(this.#palette.toyBackground);
+        gl.clearColor(background.r, background.g, background.b, 1);
+
+        this.#scene = new ogl.Transform();
+        this.#lines = this.#palette.toys.map(colour => new Line(ogl, gl, this.#scene, colour));
+        return renderer;
+    }
+
+    /**
+     * preventDefault() on webglcontextlost is how a page tells the browser
+     * it wants the context back; without it, it never returns.
+     * @param {HTMLCanvasElement} canvas
+     */
+    #listenForContextLoss(canvas) {
+        const signal = this.#listeners.signal;
+        canvas.addEventListener('webglcontextlost', event => {
+            event.preventDefault();
+            this.#isContextLost = true;
+            if (this.#giveUpTimer === null) {
+                this.#giveUpTimer = setTimeout(() => this.#giveUp(), LINES_CONFIG.contextRestoreWaitMs);
+            }
+        }, { signal });
+        canvas.addEventListener('webglcontextrestored', () => this.#recover(canvas), { signal });
+    }
+
+    /** @param {HTMLCanvasElement} canvas */
+    #recover(canvas) {
+        if (this.#isDisposed) return;
+        if (this.#giveUpTimer !== null) clearTimeout(this.#giveUpTimer);
+        this.#giveUpTimer = null;
+        try {
+            this.#renderer = this.#build(canvas);
+        } catch (error) {
+            console.warn('Lines could not rebuild after losing WebGL.', error);
+            this.#giveUp();
+            return;
+        }
+        this.#isContextLost = false;
+        this.#warmUp();
+        // Forget the old size so resize() sets up the new renderer.
+        this.#widthPx = 0;
+        this.#heightPx = 0;
+        this.resize();
+    }
+
+    #giveUp() {
+        this.#giveUpTimer = null;
+        if (this.#isDisposed) return;
+        this.#onContextGone();
+    }
 
     /** Runs the simulation a little so the first frame isn't a dot in the middle. */
     #warmUp() {
@@ -423,6 +515,7 @@ export class LinesToy extends Toy {
     }
 
     #render() {
+        if (this.#isContextLost) return;
         this.#renderer.render({ scene: this.#scene });
     }
 }

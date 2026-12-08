@@ -1,0 +1,13 @@
+OGL 0.0.32, a small WebGL library by oframe (Nathan Gordon).
+https://github.com/oframe/ogl
+
+ogl.mjs is dist/ogl.mjs from the npm package ogl@0.0.32, copied unchanged
+from https://cdn.jsdelivr.net/npm/ogl@0.0.32/dist/ogl.mjs
+SHA-256: 26dec31e8a1e1b858e554f06ab421cf2dc4feea0e73b1bd91d7cc87c13d5d4e1
+
+It is a single bundled module with no imports of its own, so nothing else
+needs to be hosted. LICENSE is the package's MIT licence.
+
+Only js/toys/LinesToy.js loads it. To upgrade, replace ogl.mjs and LICENSE
+with the new version's files, update this note, and check the lines still
+draw.

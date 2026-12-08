@@ -1,0 +1,4 @@
+/* no-js.css: loaded only inside <noscript> on the homepage. The toys need
+   JavaScript, so without it they are hidden rather than shown as empty
+   panels and buttons that do nothing. */
+.toys { display: none !important; }

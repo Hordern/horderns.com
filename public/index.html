@@ -19,6 +19,8 @@
     <link rel="stylesheet" href="/css/tokens.css?v=4">
     <link rel="stylesheet" href="/css/base.css?v=4">
     <link rel="stylesheet" href="/css/home.css?v=4">
+    <!-- Without JavaScript the toys can't run, so this hides them. -->
+    <noscript><link rel="stylesheet" href="/css/no-js.css?v=4"></noscript>
     <!-- Release version for the JavaScript modules. A relative import drops
          the ?v= on main.js, so this map adds it to every module the page
          imports. Raise every ?v= together; see "Releasing" in CLAUDE.md. -->
@@ -40,7 +42,9 @@
         "/js/toys/asteroids/GameRenderer.js": "/js/toys/asteroids/GameRenderer.js?v=4",
         "/js/toys/asteroids/InputController.js": "/js/toys/asteroids/InputController.js?v=4",
         "/js/toys/asteroids/Ship.js": "/js/toys/asteroids/Ship.js?v=4",
-        "/js/ui/ToyChooser.js": "/js/ui/ToyChooser.js?v=4"
+        "/js/ui/PauseButton.js": "/js/ui/PauseButton.js?v=4",
+        "/js/ui/ToyChooser.js": "/js/ui/ToyChooser.js?v=4",
+        "/js/vendor/ogl/ogl.mjs": "/js/vendor/ogl/ogl.mjs?v=4"
       }
     }
     </script>
@@ -67,6 +71,8 @@
             <button type="button" data-toy="boids" aria-pressed="true">boids</button>
             <button type="button" data-toy="asteroids" aria-pressed="false">asteroids</button>
         </div>
+
+        <button type="button" class="toy-pause" id="toy-pause" aria-label="Pause the lines and boids">pause</button>
 
         <div class="toy-grid">
             <div class="toy-panel" id="lines-panel" aria-label="Lines: move your mouse or finger over it">
