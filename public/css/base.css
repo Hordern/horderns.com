@@ -1,0 +1,62 @@
+/* base.css: used on every page. Colours and shared values come from tokens.css. */
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+/* ── Viewport border frame ── */
+body::before {
+    content: '';
+    position: fixed;
+    inset: 10px;
+    border: var(--border-width) solid var(--color-border-strong);
+    border-radius: var(--radius-sm);
+    pointer-events: none;
+    z-index: var(--layer-frame);
+}
+
+body {
+    background: var(--color-page);
+    color: var(--color-text);
+    font-family: var(--font-sans);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    padding: var(--space-3xl) var(--space-lg);
+}
+
+@media (max-width: 767.98px) {
+    body { padding: 40px 20px; }
+}
+
+.dot { color: var(--color-accent); }
+
+.nowrap { white-space: nowrap; }
+
+.tag {
+    font-size: var(--text-xs);
+    font-weight: 400;
+    letter-spacing: 0.04em;
+    color: var(--color-text-soft);
+    background: var(--color-fill);
+    border-radius: var(--radius-xs);
+    padding: var(--space-2xs) 10px;
+}
+
+/* ── Footer ── */
+.footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-top: var(--border-width) solid var(--color-border);
+}
+
+.footer-copy { font-size: var(--text-sm); color: var(--color-text-faint); letter-spacing: 0.03em; }
+.footer-links { display: flex; gap: 20px; }
+
+.footer-link {
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+    text-decoration: none;
+    letter-spacing: 0.03em;
+    transition: color var(--duration);
+}
+.footer-link:hover { color: var(--color-accent); }

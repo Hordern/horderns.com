@@ -1,0 +1,87 @@
+/* article.css: LeadLens, PrintIQ and later write-ups. Colours and shared values come from tokens.css. */
+
+.page { width: 100%; max-width: 680px; display: flex; flex-direction: column; gap: 40px; }
+
+.back {
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+    text-decoration: none;
+    letter-spacing: 0.03em;
+    transition: color var(--duration);
+}
+.back:hover { color: var(--color-accent); }
+
+.kicker {
+    font-size: var(--text-xs);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+}
+
+h1 {
+    font-family: var(--font-serif);
+    font-weight: 300;
+    font-size: var(--text-title);
+    line-height: 1;
+    letter-spacing: -0.02em;
+    margin-top: 10px;
+}
+
+.lede {
+    font-family: var(--font-serif);
+    font-size: clamp(1.15rem, 2.6vw, 1.45rem);
+    font-weight: 300;
+    line-height: 1.5;
+    color: var(--color-text-soft);
+    margin-top: var(--space-md);
+}
+
+article { display: flex; flex-direction: column; gap: 28px; }
+
+h2 {
+    font-family: var(--font-serif);
+    font-weight: 400;
+    font-size: 1.6rem;
+    line-height: 1.2;
+    margin-bottom: 10px;
+}
+
+p, li {
+    font-size: var(--text-base);
+    font-weight: 300;
+    line-height: 1.85;
+    color: var(--color-text-body);
+}
+
+ul { padding-left: 1.1rem; display: flex; flex-direction: column; gap: 6px; }
+section p + p, section p + ul { margin-top: var(--space-sm); }
+
+.callout {
+    padding: 20px var(--space-lg);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+}
+.callout p {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 1.3rem;
+    line-height: 1.45;
+    color: var(--color-text);
+}
+
+.stack { display: flex; flex-wrap: wrap; gap: var(--space-xs); margin-top: var(--space-2xs); }
+
+/* Contact links inside the text keep their brand colour on hover */
+.footer-link.contact-link { font-size: inherit; }
+.footer-link.contact-email,
+.footer-link.contact-email:hover { color: var(--color-accent); }
+.footer-link.contact-linkedin,
+.footer-link.contact-linkedin:hover { color: var(--color-brand-linkedin); }
+
+.footer {
+    flex-wrap: wrap;
+    gap: 14px;
+    padding-top: 10px;
+}
+.footer-links { flex-wrap: wrap; }

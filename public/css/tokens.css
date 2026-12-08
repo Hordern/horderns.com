@@ -1,0 +1,119 @@
+/*
+ * tokens.css: the single source of truth for colours and shared values.
+ * Load this first on every page. Other files use the role names below,
+ * never raw colours or the base names.
+ *
+ * Breakpoint: phones are below 768px. Media queries can't read custom
+ * properties, so every stylesheet uses (max-width: 767.98px) directly, and
+ * JavaScript keeps the same value in one named constant.
+ */
+
+:root {
+    /* ── Base colours: the only place a colour value appears ── */
+    --black:       #000000;
+    --white:       #ffffff;
+    --ink:         #1c1917;
+    --ink-soft:    #2e2a27;
+    --stone-700:   #5a5450;
+    --stone-500:   #9a918a;
+    --stone-300:   #c0b8b0;
+    --paper:       #edeae4;
+    --paper-deep:  #e6e2db;
+    --paper-light: #f0ece4;
+    --night:       #0d0b0a;
+    --pink:        #ec4067;
+    --peach:       #e09f7d;
+    --coral:       #ef5d60;
+    --plum:        #a01a7d;
+    --aubergine:   #311847;
+    --linkedin:    #0a66c2;
+
+    /* ── Roles: page ── */
+    --color-page:          var(--paper);
+    --color-panel:         var(--paper-deep);
+    --color-accent:        var(--pink);
+    --color-brand-linkedin: var(--linkedin);
+
+    /* ── Roles: text ── */
+    --color-text:          var(--ink);
+    --color-text-body:     var(--ink-soft);
+    --color-text-soft:     var(--stone-700);
+    --color-text-muted:    var(--stone-500);
+    --color-text-faint:    var(--stone-300);
+    --color-text-hint:     color-mix(in srgb, var(--black) 22%, transparent);
+    --color-text-label:    color-mix(in srgb, var(--black) 30%, transparent);
+
+    /* ── Roles: lines and fills (faint blacks, merged into a few steps) ── */
+    --color-fill-subtle:   color-mix(in srgb, var(--black) 2%, transparent);
+    --color-fill:          color-mix(in srgb, var(--black) 6%, transparent);
+    --color-border:        color-mix(in srgb, var(--black) 8%, transparent);
+    --color-border-strong: color-mix(in srgb, var(--black) 14%, transparent);
+    --color-shadow:        color-mix(in srgb, var(--black) 18%, transparent);
+
+    /* ── Roles: raised surfaces (see-through whites) ── */
+    --color-surface:       color-mix(in srgb, var(--white) 35%, transparent);
+    --color-surface-hover: color-mix(in srgb, var(--white) 55%, transparent);
+    --color-scrim:         color-mix(in srgb, var(--paper) 65%, transparent);
+
+    /* ── Roles: accent tints ── */
+    --color-accent-line:   color-mix(in srgb, var(--color-accent) 40%, transparent);
+    --color-accent-strong: color-mix(in srgb, var(--color-accent) 50%, transparent);
+    --color-accent-wash:   color-mix(in srgb, var(--color-accent) 18%, transparent);
+
+    /* ── Roles: toys (read by js/core/palette.js) ── */
+    --toy-1: var(--peach);
+    --toy-2: var(--coral);
+    --toy-3: var(--color-accent);
+    --toy-4: var(--plum);
+    --toy-5: var(--aubergine);
+    --toy-background:  var(--color-panel);
+    --game-background: var(--night);
+    --game-text:       var(--paper-light);
+    --game-muted:      var(--color-text-muted);
+    --game-ship:       var(--color-accent);
+    --game-flame:      var(--peach);
+
+    /* ── Fonts ── */
+    --font-serif: 'Cormorant Garamond', serif;
+    --font-sans:  'Inter', sans-serif;
+
+    /* ── Text sizes ── */
+    --text-2xs:  0.66rem;
+    --text-xs:   0.7rem;
+    --text-sm:   0.77rem;
+    --text-md:   0.87rem;
+    --text-base: 0.93rem;
+    --text-lg:   0.98rem;
+    --text-display: clamp(3.5rem, 10vw, 7rem);
+    --text-title:   clamp(2.4rem, 7vw, 4rem);
+    --text-heading: clamp(1.3rem, 3vw, 1.75rem);
+    --text-byline:  clamp(1.1rem, 2.5vw, 1.5rem);
+
+    /* ── Spacing steps ── */
+    --space-2xs: 4px;
+    --space-xs:  8px;
+    --space-sm:  12px;
+    --space-md:  16px;
+    --space-lg:  24px;
+    --space-xl:  32px;
+    --space-2xl: 48px;
+    --space-3xl: 60px;
+
+    /* ── Corners, borders, motion ── */
+    --radius-xs:   4px;
+    --radius-sm:   6px;
+    --radius-md:   10px;
+    --radius-lg:   14px;
+    --radius-xl:   16px;
+    --radius-pill: 999px;
+    --border-width: 1px;
+    --focus-width:  2px;
+    --duration-fast: 0.15s;
+    --duration:      0.2s;
+
+    /* ── Layer order ── */
+    --layer-label: 10;
+    --layer-scrim: 899;
+    --layer-game:  900;
+    --layer-frame: 1000;
+}
