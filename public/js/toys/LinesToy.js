@@ -74,8 +74,12 @@ import { randomAngleRad, randomBetween, randomSigned } from '../core/random.js';
  * OGL 0.0.32, copied unchanged into the site so a CDN outage or a new
  * release can't change the page. See js/vendor/ogl/SOURCE.txt. Relative to
  * this file; the homepage's import map adds the release number.
+ *
+ * Named .js, not the .mjs it ships as: the host serves .mjs files as
+ * application/octet-stream, and browsers refuse to run a module with that
+ * type. Every file under public/ is .js for the same reason (a test checks).
  */
-const OGL_PATH = '../vendor/ogl/ogl.mjs';
+const OGL_PATH = '../vendor/ogl/ogl.js';
 
 const LINES_CONFIG = Object.freeze({
     pointsPerLine: 20,

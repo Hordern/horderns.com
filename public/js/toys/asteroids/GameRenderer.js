@@ -51,6 +51,14 @@ const RENDER_CONFIG = Object.freeze({
     hintAlpha: 1,
 
     overlayAlpha: 0.65,
+
+    /** The start instructions sit below the ship, which waits in the middle.
+        The first line's baseline is this far below the centre: clear of the
+        ship's tail (8px) and a 12px-tall line of text, with room to spare. */
+    instructionsTopPx: 44,
+    instructionsLineSpacingPx: 18,
+    /** Kept off the bottom edge on a very short board. */
+    instructionsBottomMarginPx: 10,
 });
 
 /** The ship outline, pointing along +x: nose, back corners and a notch. */
@@ -255,14 +263,32 @@ export class GameRenderer {
             const hint = isTouch ? 'tap to restart  ·  × to close' : 'any key to restart  ·  esc to close';
             this.#text(hint, midX, midY + 30, 10, false, p.gameMuted, RENDER_CONFIG.hintAlpha);
         } else if (isTouch) {
-            this.#text('tap to play', midX, midY - 10, 13, false, p.gameText, 0.85);
-            this.#text('◀ ▶ turn   ▲ thrust   ● fire', midX, midY + 10, 10, false, p.gameMuted, 1);
+            const top = this.#instructionsTop(game, 2);
+            const step = RENDER_CONFIG.instructionsLineSpacingPx;
+            this.#text('tap to play', midX, top, 13, false, p.gameText, 0.85);
+            this.#text('◀ ▶ turn   ▲ thrust   ● fire', midX, top + step, 10, false, p.gameMuted, 1);
         } else {
-            this.#text('← ↑ →   rotate & thrust', midX, midY - 12, 11, false, p.gameMuted, 1);
-            this.#text('space   fire', midX, midY + 6, 11, false, p.gameMuted, 1);
-            this.#text('esc to close', midX, midY + 24, 9, false, p.gameMuted, RENDER_CONFIG.hintAlpha);
+            const top = this.#instructionsTop(game, 3);
+            const step = RENDER_CONFIG.instructionsLineSpacingPx;
+            this.#text('← ↑ →   rotate & thrust', midX, top, 11, false, p.gameMuted, 1);
+            this.#text('space   fire', midX, top + step, 11, false, p.gameMuted, 1);
+            this.#text('esc to close', midX, top + step * 2, 9, false, p.gameMuted, RENDER_CONFIG.hintAlpha);
         }
         context.globalAlpha = 1;
+    }
+
+    /**
+     * Where the first line of the start instructions goes: below the ship
+     * in the middle, moved up only if the board is too short to fit them.
+     * @param {AsteroidsGame} game
+     * @param {number} lineCount
+     * @returns {number}
+     */
+    #instructionsTop(game, lineCount) {
+        const c = RENDER_CONFIG;
+        const below = game.heightPx / 2 + c.instructionsTopPx;
+        const lowest = game.heightPx - c.instructionsBottomMarginPx - (lineCount - 1) * c.instructionsLineSpacingPx;
+        return Math.min(below, lowest);
     }
 
     /**

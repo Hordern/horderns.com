@@ -103,6 +103,17 @@ test('every CSS and JS URL on every page carries the same release number', () =>
     assert.equal(versions.size, 1, `found ?v= ${[...versions].join(', ')}`);
 });
 
+test('no .mjs files in public/: the host would serve them with the wrong type', () => {
+    // The web host sends .mjs files as application/octet-stream. Browsers
+    // only run a module whose type is JavaScript, so an .mjs file there is
+    // silently refused, and whatever imports it fails. (That is how the
+    // lines once went missing from the live site.) .js is served properly.
+    // Files outside public/, in scripts/ and tests/, never reach the host
+    // and can stay .mjs.
+    const mjs = files.filter(path => path.endsWith('.mjs')).map(path => relative(PUBLIC, path));
+    assert.deepEqual(mjs, [], `rename to .js: ${mjs.join(', ')}`);
+});
+
 test('the import map lists every module, each at the current release number', () => {
     const home = read(join(PUBLIC, 'index.html'));
     const map = JSON.parse(home.match(/<script type="importmap">([\s\S]*?)<\/script>/)[1]).imports;

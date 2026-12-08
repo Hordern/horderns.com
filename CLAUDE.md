@@ -51,6 +51,7 @@ Assume everyone will read every file, comment, commit message and branch name.
 - Check desktop and phone widths, links, page titles, meta descriptions and the browser console.
 - Commit after each major step.
 - Don't add an `.htaccess` file. The server's settings are handled separately.
+- Every JavaScript file under `public/` ends in `.js`, never `.mjs`. The host serves `.mjs` as `application/octet-stream`, and browsers refuse to run a module with that type. A test enforces it. Files in `scripts/` and `tests/` can be `.mjs`.
 
 ### Tests
 
@@ -69,7 +70,7 @@ The host tells browsers to cache CSS and JavaScript for 7 days, so returning vis
 - Before an upload that changes any CSS or JS, run `node scripts/release.mjs`. It raises `N` by one on every page, checks the import map, runs the tests and builds `../horderns-upload.zip` (index.html at the top level, files 644, folders 755, no `.DS_Store`). Commit the raised number with the release. For an upload with no CSS or JS changes, `node scripts/release.mjs --no-bump` does the rest without raising it. One number for the whole site keeps it simple.
 - `N` covers the stylesheet `<link>`s on every page (including the `<noscript>` one), the `main.js` `<script>`, and every entry in the homepage's import map.
 - Why the import map: a relative `import` drops the query string, so `main.js?v=N` alone would leave the modules it imports on their old cached copies. The map points each module's plain URL at its `?v=N` URL. Import lines in the code stay plain, so type checking still works.
-- A new JS module, `.js` or `.mjs`, needs a new entry in the map. The release script and `site.test.mjs` both refuse to pass without it.
+- A new JS module needs a new entry in the map. The release script and `site.test.mjs` both refuse to pass without it.
 
 ### CSS
 
@@ -149,7 +150,7 @@ Write it the way an experienced C++ programmer would: clear classes, strict owne
 **Robustness**
 
 - A toy that fails must not break the others or the page.
-- OGL is hosted with the site, not loaded from a CDN: `public/js/vendor/ogl/` holds `ogl.mjs` (version 0.0.32, unchanged), its MIT `LICENSE`, and `SOURCE.txt` with where it came from and its checksum. It is one bundled file with no imports of its own. Only `LinesToy.js` loads it. To upgrade, replace the files, update `SOURCE.txt` and check the lines still draw.
+- OGL is hosted with the site, not loaded from a CDN: `public/js/vendor/ogl/` holds `ogl.js` (version 0.0.32, the package's `dist/ogl.mjs` with only the name changed), its MIT `LICENSE`, and `SOURCE.txt` with where it came from and its checksum. It is one bundled file with no imports of its own. Only `LinesToy.js` loads it. To upgrade, replace the files, update `SOURCE.txt` and check the lines still draw.
 - The page text must be readable with JavaScript turned off.
 
 ## Folder layout
