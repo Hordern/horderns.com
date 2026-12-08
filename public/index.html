@@ -16,9 +16,9 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Inter:wght@300;400&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="/css/tokens.css">
-    <link rel="stylesheet" href="/css/base.css">
-    <link rel="stylesheet" href="/css/home.css">
+    <link rel="stylesheet" href="/css/tokens.css?v=2">
+    <link rel="stylesheet" href="/css/base.css?v=2">
+    <link rel="stylesheet" href="/css/home.css?v=2">
 </head>
 <body>
 
@@ -101,12 +101,15 @@
                     <span class="tag">Applied AI</span>
                 </div>
             </div>
-            <!-- screenshot: <figure class="project-shot"> goes here -->
+            <figure class="project-shot">
+                <img src="/images/leadlens-review.webp" width="1360" height="875" loading="lazy" alt="The LeadLens review stage, with fit scores and reasons for three invented companies.">
+                <figcaption>Sample data</figcaption>
+            </figure>
         </a>
 
-        <div class="project-card">
+        <a class="project-card" href="/help-desk-warm-up/">
             <div class="project-text">
-                <span class="project-name">Help Desk Warm-up</span>
+                <span class="project-name">Help Desk Warm-up <span class="arrow">&rarr;</span></span>
                 <p class="project-desc">Ten IT support questions, answered by voice or typing, with each answer marked. I built it to warm up before interviews, the way an athlete would before a race.</p>
                 <div class="work-tags">
                     <span class="tag">Node.js</span>
@@ -118,8 +121,10 @@
                     <span class="tag">Railway</span>
                 </div>
             </div>
-            <!-- screenshot: <figure class="project-shot"> goes here -->
-        </div>
+            <figure class="project-shot">
+                <img src="/images/warmup-question.webp" width="1360" height="849" loading="lazy" alt="A practice question about dropped Teams calls, with a typed answer and buttons to speak, repeat, skip or mark it.">
+            </figure>
+        </a>
 
         <div class="project-card">
             <div class="project-text">
@@ -135,11 +140,14 @@
                     <span class="tag">Railway</span>
                 </div>
                 <p class="project-links">
+                    <a class="inline-link" href="/fitness-dashboard/">How it works <span class="arrow">&rarr;</span></a>
                     <a class="inline-link" href="https://fitness.horderns.com" target="_blank" rel="noopener">See it live <span class="arrow">&rarr;</span></a>
                     <a class="inline-link" href="https://github.com/Hordern/fitness-dashboard" target="_blank" rel="noopener">Read the code <span class="arrow">&rarr;</span></a>
                 </p>
             </div>
-            <!-- screenshot: <figure class="project-shot"> goes here -->
+            <figure class="project-shot">
+                <img src="/images/fitness-dashboard.webp" width="900" height="1169" loading="lazy" alt="The dashboard's four summary cards: Readiness 94, HRV 42 ms, resting heart rate 54 bpm and training load 88, each with a 14-day trend line.">
+            </figure>
         </div>
     </section>
 
@@ -148,7 +156,9 @@
         <span class="section-title">The day job</span>
         <div class="plain-group">
             <p class="plain"><strong>IT and Systems Manager, GPS Retail (now Arcade Retail)</strong>, <span class="nowrap">2016–2026</span></p>
-            <p class="plain">For ten years I was the IT person for a retail marketing company of about 25 people: Macs, PCs, phones, Microsoft 365 and a busy warehouse. I also led the choice and rollout of PrintIQ, the ERP system the business ran on, and supported it for about five years. <a class="inline-link" href="/printiq/">How that went <span class="arrow">&rarr;</span></a></p>
+            <p class="plain">For ten years I was the only in-house IT and systems person at a retail marketing company, supporting the office, design and warehouse teams. It was very hands-on: running Microsoft 365, onboarding and offboarding, buying and setting up hardware, and fixing problems with computers, software and networks.</p>
+            <p class="plain">I also looked after the business applications, worked with vendors to sort out issues, and built integrations and automations. The biggest project was PrintIQ, the ERP system the business ran on. I led the choice and rollout, then ran and supported it for about five years. <a class="inline-link" href="/printiq/">How that went <span class="arrow">&rarr;</span></a></p>
+            <p class="plain">What I enjoy most is investigating problems, improving systems and making work easier for people.</p>
         </div>
     </section>
 
@@ -156,7 +166,8 @@
     <section class="section">
         <span class="section-title">Before that</span>
         <div class="plain-group">
-            <p class="plain">I co-founded Avitar and wrote its original product, a paint and décor visualiser that let people see colours before they painted. We grew sales into 10 countries, and I helped lead the sale of the technology to ICI PLC.</p>
+            <p class="plain">I co-founded Avitar and wrote its original product, a photo-realistic touchscreen visualiser for choosing paint. It calibrated the display and simulated the paint, so the colours on screen were as close as possible to the real thing. Later versions added flooring, wall coverings and soft furnishings, with colour scheme advice.</p>
+            <p class="plain">We grew sales into 10 countries, and I helped lead the sale of the technology to ICI PLC.</p>
             <p class="plain">I also ran my own software and IT consultancy, building Windows applications in C++, websites, WordPress sites and web apps. At Compulink I built point-of-sale and touch-screen store directories for Myer, David Jones and Melbourne Central.</p>
         </div>
     </section>
@@ -181,7 +192,7 @@
 
 </div>
 
-<script type="module" src="/js/main.js"></script>
+<script type="module" src="/js/main.js?v=2"></script>
 
 </body>
 </html>
