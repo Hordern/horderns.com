@@ -8,6 +8,13 @@
  * back to scrolling the page the moment the game closes. Each enable()
  * gets its own AbortController, which removes every listener in one go.
  *
+ * Space and Enter belong to a focused button, not the game: with focus on
+ * the close button, Space closes the window as it should, instead of
+ * firing. Escape isn't handled here at all; the <dialog> deals with it.
+ *
+ * Anything held is let go when the window loses focus or the tab is
+ * hidden, because the keyup or pointerup for it may never arrive.
+ *
  * The touch buttons use pointer events and call preventDefault() on
  * pointerdown, so holding a button doesn't select text or start a scroll.
  * pointerleave and pointercancel count as letting go, so a thumb sliding
@@ -36,10 +43,21 @@ const KEY_TO_CONTROL = Object.freeze(/** @type {Record<string, ControlValue>} */
 /** Keys whose normal job (scrolling) is blocked while the game is open. */
 const KEYS_TO_BLOCK = Object.freeze(new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' ']));
 
+/** Keys that press a focused button. The game leaves them to the button. */
+const BUTTON_KEYS = Object.freeze(new Set([' ', 'Enter']));
+
+/**
+ * Keys that never count as "any key" for starting or restarting: closing,
+ * moving focus, and modifiers pressed on their own.
+ */
+const NOT_ANY_KEY = Object.freeze(new Set(['Escape', 'Tab', 'Shift', 'Control', 'Alt', 'Meta', 'CapsLock']));
+
+/** Elements that already know what to do with Space and Enter. */
+const INTERACTIVE_SELECTOR = 'button, a[href], input, select, textarea';
+
 /**
  * @typedef {Readonly<{
- *   onControlPressed: (control: ControlValue) => void,
- *   onClose: () => void,
+ *   onKeyPressed: () => void,
  * }>} InputCallbacks
  */
 
@@ -80,8 +98,14 @@ export class InputController {
         this.#window.addEventListener('keydown', event => this.#onKeyDown(event), { signal });
         this.#window.addEventListener('keyup', event => this.#setKey(event.key, false), { signal });
         // A key let go while another window has focus never sends keyup,
-        // so treat losing focus as letting go of everything.
+        // so treat losing focus as letting go of everything. A hidden tab
+        // (switching apps on a phone) doesn't always blur the window, so
+        // that counts too.
         this.#window.addEventListener('blur', () => this.releaseAll(), { signal });
+        const doc = this.#window.document;
+        doc.addEventListener('visibilitychange', () => {
+            if (doc.hidden) this.releaseAll();
+        }, { signal });
 
         for (const button of this.#touchButtons) this.#listenToTouchButton(button, signal);
     }
@@ -108,12 +132,26 @@ export class InputController {
 
     /** @param {KeyboardEvent} event */
     #onKeyDown(event) {
-        if (event.key === 'Escape') {
-            this.#callbacks.onClose();
-            return;
-        }
+        if (BUTTON_KEYS.has(event.key) && InputController.#isOnInteractive(event)) return;
         if (KEYS_TO_BLOCK.has(event.key)) event.preventDefault();
         this.#setKey(event.key, true);
+        // "Any key to restart": every other key counts too, once.
+        if (!event.repeat && !NOT_ANY_KEY.has(event.key) && !KEY_TO_CONTROL[event.key]) {
+            this.#callbacks.onKeyPressed();
+        }
+    }
+
+    /**
+     * Whether the key went to a button or link that should handle it itself.
+     * The touch buttons are skipped: they exist to be the game's controls.
+     * @param {KeyboardEvent} event
+     * @returns {boolean}
+     */
+    static #isOnInteractive(event) {
+        const target = event.target;
+        if (!(target instanceof Element)) return false;
+        const interactive = target.closest(INTERACTIVE_SELECTOR);
+        return interactive !== null && !interactive.classList.contains('touch-btn');
     }
 
     /**
@@ -124,7 +162,7 @@ export class InputController {
         const control = KEY_TO_CONTROL[key];
         if (!control) return;
         this.#controls[control] = isDown;
-        if (isDown) this.#callbacks.onControlPressed(control);
+        if (isDown) this.#callbacks.onKeyPressed();
     }
 
     /**

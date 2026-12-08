@@ -47,9 +47,6 @@
 </head>
 <body>
 
-<!-- Scrim for asteroids expand -->
-<div class="snake-scrim" id="snake-scrim"></div>
-
 <div class="page">
 
     <!-- Header and intro -->
@@ -81,34 +78,38 @@
             </div>
         </div>
 
-        <div class="snake-wrap">
-            <div class="snake-panel" id="snake-panel">
-                <div class="snake-chrome" id="snake-chrome" role="button" tabindex="0" aria-label="Play asteroids">
-                    <div class="snake-chrome-left">
-                        <span class="snake-label">asteroids</span>
-                        <span class="snake-play-hint"><span class="click">&#9654; click to play</span><span class="tap">&#9654; tap to play asteroids</span></span>
-                    </div>
-                    <button class="win-btn" id="snake-win-btn" title="close" aria-label="Close asteroids">&#215;</button>
+        <div class="asteroids-wrap">
+            <button type="button" class="asteroids-bar" id="asteroids-play" aria-haspopup="dialog" aria-label="Play asteroids">
+                <span class="asteroids-label">asteroids</span>
+                <span class="asteroids-play-hint"><span class="click">&#9654; click to play</span><span class="tap">&#9654; tap to play asteroids</span></span>
+            </button>
+        </div>
+
+        <!-- The game window. A native modal dialog: GamePanel opens it with
+             showModal(), which makes the page behind it inert. -->
+        <dialog class="asteroids-dialog" id="asteroids-dialog" aria-labelledby="asteroids-title">
+            <div class="asteroids-chrome">
+                <span class="asteroids-label" id="asteroids-title">asteroids</span>
+                <button type="button" class="win-btn" id="asteroids-close" title="close" aria-label="Close asteroids">&#215;</button>
+            </div>
+            <div class="asteroids-board" id="asteroids-board" tabindex="0" role="application" aria-label="Asteroids game. Left and right arrows turn, up arrow thrusts, space fires.">
+                <canvas id="asteroids-canvas"></canvas>
+            </div>
+            <div class="touch-controls" id="touch-controls">
+                <div class="pad">
+                    <button type="button" class="touch-btn" data-key="ArrowLeft" aria-label="Turn left">&#9664;</button>
+                    <button type="button" class="touch-btn" data-key="ArrowRight" aria-label="Turn right">&#9654;</button>
                 </div>
-                <div class="snake-body">
-                    <canvas id="snake-canvas"></canvas>
-                </div>
-                <div class="touch-controls" id="touch-controls">
-                    <div class="pad">
-                        <button type="button" class="touch-btn" data-key="ArrowLeft" aria-label="Turn left">&#9664;</button>
-                        <button type="button" class="touch-btn" data-key="ArrowRight" aria-label="Turn right">&#9654;</button>
-                    </div>
-                    <div class="pad">
-                        <button type="button" class="touch-btn" data-key="ArrowUp" aria-label="Thrust">&#9650;</button>
-                        <button type="button" class="touch-btn" data-key=" " aria-label="Fire">&#9679;</button>
-                    </div>
-                </div>
-                <div class="snake-status">
-                    <span class="snake-score" id="snake-score">score: 0</span>
-                    <span class="snake-tip"   id="snake-tip">arrow keys to play</span>
+                <div class="pad">
+                    <button type="button" class="touch-btn" data-key="ArrowUp" aria-label="Thrust">&#9650;</button>
+                    <button type="button" class="touch-btn" data-key=" " aria-label="Fire">&#9679;</button>
                 </div>
             </div>
-        </div>
+            <div class="asteroids-status">
+                <span class="asteroids-score" id="asteroids-score">score: 0</span>
+                <span class="asteroids-tip"   id="asteroids-tip">arrow keys to play</span>
+            </div>
+        </dialog>
     </div>
 
     <!-- Things I've built -->

@@ -117,94 +117,86 @@ body {
 .toy-chooser button[aria-pressed="true"] { color: var(--color-text); border-bottom-color: var(--color-accent); }
 .toy-chooser button:focus-visible { outline: var(--focus-width) solid var(--color-accent); outline-offset: 2px; border-radius: 2px; }
 
-/* ── Asteroids panel ── */
-.snake-wrap { display: block; }
+/* ── Asteroids ──
+   Two parts: a play button that sits on the page, and the game window, a
+   native <dialog> that GamePanel opens with showModal(). The dialog lives
+   in the browser's top layer, so it covers the page whatever its z-index,
+   and its ::backdrop dims and blurs everything behind it. */
+.asteroids-wrap { display: block; }
 
-/* Collapsed: just the title bar */
-.snake-panel {
+/* The play button: a small bar on larger screens */
+.asteroids-bar {
     display: inline-flex;
-    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    font: inherit;
+    color: inherit;
+    text-align: left;
+    padding: 9px var(--space-sm);
     background: var(--color-surface);
     border: var(--border-width) solid var(--color-border);
     border-radius: var(--radius-md);
-    overflow: hidden;
     cursor: pointer;
     transition: background var(--duration), border-color var(--duration);
 }
-
-.snake-panel:hover {
+.asteroids-bar:hover {
     background: var(--color-surface-hover);
     border-color: var(--color-border-strong);
 }
+.asteroids-bar:focus-visible { outline: var(--focus-width) solid var(--color-accent); outline-offset: 2px; }
 
-/* Body and status hidden until expanded */
-.snake-body,
-.snake-status,
-.touch-controls { display: none; }
-
-/* Expanded state — fixed overlay */
-.snake-panel.is-expanded {
-    position: fixed;
-    inset: 30px;
-    width: auto;
-    z-index: var(--layer-game);
-    border-radius: var(--radius-xl);
-    background: var(--color-page);
-    box-shadow: 0 32px 100px var(--color-shadow);
-    cursor: default;
-    touch-action: none;
-}
-
-.snake-panel.is-expanded:hover {
-    background: var(--color-page);
-    border-color: var(--color-border);
-}
-
-.snake-panel.is-expanded .snake-body,
-.snake-panel.is-expanded .snake-status { display: flex; }
-.snake-panel.is-expanded.touch-mode .touch-controls { display: flex; }
-
-/* Window chrome bar */
-.snake-chrome {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 9px var(--space-sm);
-    border-bottom: var(--border-width) solid transparent;
-    background: var(--color-fill-subtle);
-    flex-shrink: 0;
-}
-.snake-chrome:focus-visible { outline: var(--focus-width) solid var(--color-accent); outline-offset: -2px; border-radius: var(--radius-md); }
-
-.snake-panel.is-expanded .snake-chrome {
-    border-bottom-color: var(--color-border);
-}
-
-.snake-chrome-left {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-}
-
-.snake-label {
+.asteroids-label {
     font-size: var(--text-2xs);
     letter-spacing: 0.1em;
     text-transform: uppercase;
     color: var(--color-text-muted);
 }
 
-.snake-play-hint {
+.asteroids-play-hint {
     font-size: var(--text-2xs);
     color: var(--color-text-hint);
     letter-spacing: 0.04em;
 }
-.snake-play-hint .tap { display: none; }
+.asteroids-play-hint .tap { display: none; }
 
-.snake-panel.is-expanded .snake-play-hint { display: none; }
+/* The game window. The resets undo the browser's default dialog box
+   (centred, padded, capped in size) so it fills the screen less a margin. */
+.asteroids-dialog {
+    position: fixed;
+    inset: 30px;
+    width: auto;
+    height: auto;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    color: inherit;
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-xl);
+    background: var(--color-page);
+    box-shadow: 0 32px 100px var(--color-shadow);
+    overflow: hidden;
+    touch-action: none;
+}
+.asteroids-dialog[open] { display: flex; flex-direction: column; }
+.asteroids-dialog::backdrop {
+    background: var(--color-scrim);
+    backdrop-filter: blur(6px);
+}
 
-/* Close button — only visible when expanded */
+/* Window chrome bar */
+.asteroids-chrome {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 9px var(--space-sm);
+    border-bottom: var(--border-width) solid var(--color-border);
+    background: var(--color-fill-subtle);
+    flex-shrink: 0;
+}
+
 .win-btn {
-    display: none;
+    display: flex;
     width: 22px;
     height: 22px;
     border: var(--border-width) solid var(--color-border-strong);
@@ -219,31 +211,37 @@ body {
     font-size: 14px;
     line-height: 1;
 }
-
-.snake-panel.is-expanded .win-btn { display: flex; }
 .win-btn:hover { background: var(--color-fill); color: var(--color-text); }
+.win-btn:focus-visible { outline: var(--focus-width) solid var(--color-accent); outline-offset: 2px; }
 
-/* Canvas area */
-.snake-body {
+/* The board: holds the canvas and takes keyboard focus while playing */
+.asteroids-board {
+    display: flex;
     flex: 1;
     align-items: center;
     justify-content: center;
     padding: 14px;
     min-height: 0;
+    outline: none;
 }
+.asteroids-board:focus-visible #asteroids-canvas { outline: var(--focus-width) solid var(--color-accent-line); outline-offset: 3px; }
 
 /* Fills the board; GamePanel sizes its backing store in device pixels to match. */
-#snake-canvas { display: block; width: 100%; height: 100%; }
+#asteroids-canvas { display: block; width: 100%; height: 100%; }
 
-/* Touch controls (phones, only while playing) */
+/* Touch controls: only in touch mode, and only visible while playing.
+   visibility rather than display, so the board doesn't change size when
+   they appear. */
 .touch-controls {
+    display: none;
     justify-content: space-between;
     gap: 10px;
     padding: 0 14px var(--space-sm);
     flex-shrink: 0;
     visibility: hidden;
 }
-.snake-panel.is-playing .touch-controls { visibility: visible; }
+.asteroids-dialog.touch-mode .touch-controls { display: flex; }
+.asteroids-dialog.is-playing .touch-controls { visibility: visible; }
 .touch-controls .pad { display: flex; gap: 10px; }
 .touch-btn {
     width: 58px;
@@ -262,7 +260,8 @@ body {
 .touch-btn.is-down { background: var(--color-accent-wash); border-color: var(--color-accent-strong); color: var(--color-text); }
 
 /* Status bar */
-.snake-status {
+.asteroids-status {
+    display: flex;
     align-items: center;
     justify-content: space-between;
     padding: 6px var(--space-sm);
@@ -270,20 +269,11 @@ body {
     flex-shrink: 0;
 }
 
-.snake-score { font-size: var(--text-xs); letter-spacing: 0.06em; color: var(--color-text-muted); }
-.snake-tip   { font-size: var(--text-2xs); color: var(--color-text-hint); letter-spacing: 0.03em; }
+.asteroids-score { font-size: var(--text-xs); letter-spacing: 0.06em; color: var(--color-text-muted); }
+.asteroids-tip   { font-size: var(--text-2xs); color: var(--color-text-hint); letter-spacing: 0.03em; }
 
-/* Backdrop scrim when expanded */
-.snake-scrim {
-    display: none;
-    position: fixed;
-    inset: 0;
-    background: var(--color-scrim);
-    backdrop-filter: blur(6px);
-    z-index: var(--layer-scrim);
-}
-.snake-scrim.visible { display: block; }
-/* Set by GamePanel while Asteroids is open, so the page can't scroll underneath it. */
+/* Set by GamePanel while Asteroids is open. A modal dialog stops clicks
+   reaching the page, but not the scroll wheel. */
 body.is-game-open { overflow: hidden; }
 
 
@@ -296,25 +286,25 @@ body.is-game-open { overflow: hidden; }
     .toys[data-toy="lines"] #lines-panel,
     .toys[data-toy="boids"] #boids-panel { display: block; }
 
-    .snake-wrap { display: none; }
-    .toys[data-toy="asteroids"] .snake-wrap { display: block; }
+    .asteroids-wrap { display: none; }
+    .toys[data-toy="asteroids"] .asteroids-wrap { display: block; }
     .toys[data-toy="asteroids"] .toy-grid { display: none; }
 
-    .snake-panel:not(.is-expanded) {
+    /* On phones the play button is a full panel, like the other toys */
+    .asteroids-bar {
         display: flex;
         width: 100%;
         height: 260px;
         border-radius: var(--radius-lg);
         justify-content: center;
-        align-items: center;
+        padding: var(--space-md) var(--space-lg);
         background: var(--color-panel);
     }
-    .snake-panel:not(.is-expanded) .snake-chrome { background: none; padding: var(--space-md) var(--space-lg); }
-    .snake-panel:not(.is-expanded) .snake-play-hint { font-size: var(--text-sm); color: var(--color-text-muted); }
-    .snake-panel:not(.is-expanded) .snake-label { display: none; }
-    .snake-play-hint .click { display: none; }
-    .snake-play-hint .tap { display: inline; }
-    .snake-panel.is-expanded { inset: var(--space-sm); }
+    .asteroids-bar .asteroids-label { display: none; }
+    .asteroids-bar .asteroids-play-hint { font-size: var(--text-sm); color: var(--color-text-muted); }
+    .asteroids-play-hint .click { display: none; }
+    .asteroids-play-hint .tap { display: inline; }
+    .asteroids-dialog { inset: var(--space-sm); }
 }
 
 /* ── Sections ── */

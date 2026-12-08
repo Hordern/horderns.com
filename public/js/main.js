@@ -94,14 +94,13 @@ async function startLines(scheduler, chooser, toys, palette) {
 function startAsteroids(palette) {
     try {
         new GamePanel({
-            panel: requireElement('#snake-panel', HTMLElement),
-            bar: requireElement('#snake-chrome', HTMLElement),
-            closeButton: requireElement('#snake-win-btn', HTMLElement),
-            board: requireElement('#snake-panel .snake-body', HTMLElement),
-            canvas: requireElement('#snake-canvas', HTMLCanvasElement),
-            scrim: requireElement('#snake-scrim', HTMLElement),
-            score: requireElement('#snake-score', HTMLElement),
-            tip: requireElement('#snake-tip', HTMLElement),
+            playButton: requireElement('#asteroids-play', HTMLButtonElement),
+            dialog: requireElement('#asteroids-dialog', HTMLDialogElement),
+            closeButton: requireElement('#asteroids-close', HTMLButtonElement),
+            board: requireElement('#asteroids-board', HTMLElement),
+            canvas: requireElement('#asteroids-canvas', HTMLCanvasElement),
+            score: requireElement('#asteroids-score', HTMLElement),
+            tip: requireElement('#asteroids-tip', HTMLElement),
             touchButtons: [...document.querySelectorAll('#touch-controls .touch-btn')]
                 .filter(button => button instanceof HTMLElement),
         }, palette, document);

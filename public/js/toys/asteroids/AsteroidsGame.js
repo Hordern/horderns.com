@@ -6,7 +6,7 @@
  * and advances it in update(). It never touches the DOM, the canvas or the
  * clock: the size of the play area, the elapsed time and the state of the
  * controls are all passed in. That makes it easy to reason about, and it
- * could be tested on its own with nothing but numbers.
+ * is tested on its own with nothing but numbers (see tests/).
  *
  * The flow:
  *   WAITING  a fresh wave is on screen behind the instructions
@@ -126,6 +126,29 @@ export class AsteroidsGame {
         this.#state = GameState.WAITING;
         this.#spawnShip();
         this.#spawnWave();
+    }
+
+    /**
+     * Changes the size of the play area without restarting: the window was
+     * resized or the phone rotated. Every object keeps its relative place
+     * (a rock a third of the way across stays a third of the way across),
+     * so nothing ends up outside the new area or bunched along one edge.
+     * Score, lives, wave and state are untouched.
+     * @param {number} widthPx
+     * @param {number} heightPx
+     */
+    resize(widthPx, heightPx) {
+        if (widthPx <= 0 || heightPx <= 0) return;
+        const scaleX = this.#widthPx ? widthPx / this.#widthPx : 1;
+        const scaleY = this.#heightPx ? heightPx / this.#heightPx : 1;
+        this.#widthPx = widthPx;
+        this.#heightPx = heightPx;
+
+        /** @param {Vec2} position */
+        const fit = position => position.set(position.x * scaleX, position.y * scaleY).wrap(widthPx, heightPx);
+        if (this.#ship) fit(this.#ship.position);
+        for (const asteroid of this.#asteroids) fit(asteroid.position);
+        for (const bullet of this.#bullets) fit(bullet.position);
     }
 
     /** Starts play from WAITING, or a whole new game from DEAD. */

@@ -1,18 +1,28 @@
 // @ts-check
 /**
- * The Asteroids panel on the page: the "click to play" bar, opening into a
- * large window over a dimmed page, the close button, the score line, and
- * the animation loop while it's open.
+ * Asteroids on the page: the "click to play" button, the game window it
+ * opens, the close button, the score line, and the animation loop while
+ * the window is open.
  *
  * It ties the pieces together:
  *   AsteroidsGame     the rules and state
  *   GameRenderer      draws the state on the canvas
  *   InputController   keyboard and touch buttons into held controls
  *
+ * The window is a native <dialog> opened with showModal(). That gives the
+ * accessibility for free: it is announced as a dialog with a name, the
+ * rest of the page becomes inert (no clicking, tabbing or reading behind
+ * it), and Escape closes it. Focus goes to the game board on open and back
+ * to the play button on close. Clicking the dimmed page around it closes
+ * it too.
+ *
  * The game never starts by itself. It runs only while open, and the keys
  * only belong to it while it's open. It isn't managed by ToyScheduler:
  * someone opened it on purpose, it covers the page so it's never off
  * screen, and it pauses itself when the tab is hidden.
+ *
+ * Resizing the window or rotating a phone mid-game resizes the board and
+ * the game in place, keeping the score and the game in progress.
  *
  * Touch mode: if the game was opened with a finger or pen (or the device
  * only has a coarse pointer), it shows on-screen buttons and touch-worded
@@ -27,12 +37,11 @@ import { InputController } from './InputController.js';
 
 /**
  * @typedef {Readonly<{
- *   panel: HTMLElement,
- *   bar: HTMLElement,
- *   closeButton: HTMLElement,
+ *   playButton: HTMLButtonElement,
+ *   dialog: HTMLDialogElement,
+ *   closeButton: HTMLButtonElement,
  *   board: HTMLElement,
  *   canvas: HTMLCanvasElement,
- *   scrim: HTMLElement,
  *   score: HTMLElement,
  *   tip: HTMLElement,
  *   touchButtons: Iterable<HTMLElement>,
@@ -44,8 +53,6 @@ const PANEL_CONFIG = Object.freeze({
     boardPaddingPx: 28,
     minWidthPx: 200,
     minHeightPx: 160,
-    /** Wait for the open animation's layout before measuring the board. */
-    layoutSettleMs: 20,
     maxStepSec: 0.05,
     firstStepSec: 1 / 60,
     /** Devices whose only pointer is a finger get touch mode even from a keyboard-ish open. */
@@ -82,8 +89,11 @@ export class GamePanel {
     /** @type {number | null} */
     #frameId = null;
     #lastFrameMs = 0;
-    /** @type {ReturnType<typeof setTimeout> | null} */
-    #openTimer = null;
+    /** The board size the game was last given, to skip resizes that change nothing. */
+    #boardWidthPx = 0;
+    #boardHeightPx = 0;
+    /** @type {ResizeObserver | null} */
+    #resizeObserver = null;
 
     /** @type {GameStateValue | null} What the status line last showed, to update it only on change. */
     #shownState = null;
@@ -98,6 +108,9 @@ export class GamePanel {
      * @param {Document} doc
      */
     constructor(elements, palette, doc) {
+        if (typeof elements.dialog.showModal !== 'function') {
+            throw new Error('GamePanel needs <dialog> support.');
+        }
         this.#elements = elements;
         this.#document = doc;
         this.#game = new AsteroidsGame(palette.toys.length);
@@ -106,9 +119,11 @@ export class GamePanel {
         const view = doc.defaultView;
         if (!view) throw new Error('GamePanel needs a window.');
         this.#input = new InputController(view, elements.touchButtons, {
-            onControlPressed: () => this.#onControlPressed(),
-            onClose: () => this.close(),
+            onKeyPressed: () => this.#playIfIdle(),
         });
+        if (typeof ResizeObserver === 'function') {
+            this.#resizeObserver = new ResizeObserver(() => this.#fitBoard());
+        }
         this.#listen();
     }
 
@@ -121,28 +136,27 @@ export class GamePanel {
             || this.#lastPointerType === 'pen'
             || Boolean(view?.matchMedia(PANEL_CONFIG.coarsePointerQuery).matches);
 
-        this.#setPageClasses();
+        const { dialog, board } = this.#elements;
+        dialog.classList.toggle('touch-mode', this.#isTouchMode);
+        // Stops the page scrolling underneath while the game is open; a
+        // modal dialog blocks clicks behind it but not the scroll wheel.
+        this.#document.body.classList.add('is-game-open');
+        dialog.showModal();
+        board.focus({ preventScroll: true });
+
+        // showModal() lays the dialog out straight away, so the board can
+        // be measured now.
+        this.#newGame();
         this.#input.enable();
-        this.#openTimer = setTimeout(() => {
-            this.#openTimer = null;
-            this.#newGame();
-            this.#startLoop();
-        }, PANEL_CONFIG.layoutSettleMs);
+        this.#resizeObserver?.observe(board);
+        this.#startLoop();
     }
 
-    /** Closes the game window and gives the keys back to the page. */
+    /** Closes the game window. The dialog's close event does the tidying up. */
     close() {
-        if (!this.#isOpen) return;
-        this.#isOpen = false;
-        if (this.#openTimer !== null) clearTimeout(this.#openTimer);
-        this.#openTimer = null;
-        this.#input.disable();
-        this.#stopLoop();
-        this.#setPageClasses();
-        this.#elements.panel.classList.remove('is-playing');
-        this.#shownState = null;
-        // Hand focus back to the bar, so keyboard users land where they started.
-        this.#elements.bar.focus({ preventScroll: true });
+        const { dialog } = this.#elements;
+        if (dialog.open) dialog.close();
+        else this.#onClosed();
     }
 
     dispose() {
@@ -150,70 +164,113 @@ export class GamePanel {
         this.close();
         this.#isDisposed = true;
         this.#listeners.abort();
+        this.#resizeObserver?.disconnect();
         this.#input.dispose();
     }
 
     #listen() {
         const signal = this.#listeners.signal;
-        const { bar, closeButton, scrim, board } = this.#elements;
+        const { playButton, closeButton, dialog, board } = this.#elements;
 
-        // Captured on the whole document, so we know how the bar was pressed
-        // by the time its click handler runs.
+        // Captured on the whole document, so we know how the button was
+        // pressed by the time its click handler runs.
         this.#document.addEventListener('pointerdown', event => {
             this.#lastPointerType = event.pointerType || 'mouse';
         }, { capture: true, signal });
 
-        bar.addEventListener('click', () => this.open(), { signal });
-        bar.addEventListener('keydown', event => {
-            if (this.#isOpen || (event.key !== 'Enter' && event.key !== ' ')) return;
-            event.preventDefault();
-            this.#lastPointerType = 'keyboard';
+        playButton.addEventListener('click', event => {
+            // A click with no pointer behind it (detail 0) came from Enter or Space.
+            if (event.detail === 0) this.#lastPointerType = 'keyboard';
             this.open();
         }, { signal });
-        closeButton.addEventListener('click', event => {
-            // The close button sits inside the bar; don't let the bar reopen it.
-            event.stopPropagation();
-            this.close();
+        closeButton.addEventListener('click', () => this.close(), { signal });
+
+        // Fires however the dialog closed: our close(), Escape, or the browser.
+        dialog.addEventListener('close', () => this.#onClosed(), { signal });
+
+        // A click on the ::backdrop is reported on the dialog itself, so a
+        // click that lands on the dialog but outside its box closes it.
+        dialog.addEventListener('click', event => {
+            if (event.target !== dialog) return;
+            const box = dialog.getBoundingClientRect();
+            const inside = event.clientX >= box.left && event.clientX <= box.right
+                && event.clientY >= box.top && event.clientY <= box.bottom;
+            if (!inside) this.close();
         }, { signal });
-        scrim.addEventListener('click', () => this.close(), { signal });
+
         board.addEventListener('pointerdown', () => this.#playIfIdle(), { signal });
 
         this.#document.addEventListener('visibilitychange', () => {
             if (this.#document.hidden) this.#stopLoop();
-            else if (this.#isOpen && this.#openTimer === null) this.#startLoop();
+            else if (this.#isOpen) this.#startLoop();
         }, { signal });
     }
 
-    /** Keeps the CSS classes that show, hide and lock things in step with #isOpen. */
-    #setPageClasses() {
-        const { panel, scrim } = this.#elements;
-        panel.classList.toggle('is-expanded', this.#isOpen);
-        panel.classList.toggle('touch-mode', this.#isOpen && this.#isTouchMode);
-        scrim.classList.toggle('visible', this.#isOpen);
-        // Stops the page scrolling underneath while the game is open.
-        this.#document.body.classList.toggle('is-game-open', this.#isOpen);
+    /** Puts everything back once the dialog has closed. Safe to call twice. */
+    #onClosed() {
+        if (!this.#isOpen) return;
+        this.#isOpen = false;
+        this.#input.disable();
+        this.#resizeObserver?.unobserve(this.#elements.board);
+        this.#stopLoop();
+        this.#document.body.classList.remove('is-game-open');
+        this.#elements.dialog.classList.remove('is-playing', 'touch-mode');
+        this.#shownState = null;
+        // Hand focus back to the play button, so keyboard users land where they started.
+        this.#elements.playButton.focus({ preventScroll: true });
+    }
+
+    /**
+     * Measures the board, in CSS pixels, minus its padding.
+     * @returns {{ widthPx: number, heightPx: number }}
+     */
+    #measureBoard() {
+        const bounds = this.#elements.board.getBoundingClientRect();
+        const c = PANEL_CONFIG;
+        return {
+            widthPx: Math.max(c.minWidthPx, Math.floor(bounds.width - c.boardPaddingPx)),
+            heightPx: Math.max(c.minHeightPx, Math.floor(bounds.height - c.boardPaddingPx)),
+        };
     }
 
     /** Sizes the canvas to the opened board and resets the game. */
     #newGame() {
-        const bounds = this.#elements.board.getBoundingClientRect();
-        const c = PANEL_CONFIG;
-        const widthPx = Math.max(c.minWidthPx, Math.floor(bounds.width - c.boardPaddingPx));
-        const heightPx = Math.max(c.minHeightPx, Math.floor(bounds.height - c.boardPaddingPx));
-        this.#renderer.resize(widthPx, heightPx, this.#document.defaultView?.devicePixelRatio || 1);
+        const { widthPx, heightPx } = this.#measureBoard();
+        this.#sizeCanvas(widthPx, heightPx);
         this.#input.releaseAll();
         this.#game.reset(widthPx, heightPx);
         this.#shownScore = -1;
         this.#syncStatus();
     }
 
-    /** Any control pressed before play, or after game over, starts a game. */
-    #onControlPressed() {
-        this.#playIfIdle();
+    /**
+     * The board changed size mid-game (window resized, phone rotated).
+     * The game keeps going in the new space; see AsteroidsGame.resize().
+     */
+    #fitBoard() {
+        if (!this.#isOpen) return;
+        const { widthPx, heightPx } = this.#measureBoard();
+        if (widthPx === this.#boardWidthPx && heightPx === this.#boardHeightPx) return;
+        this.#sizeCanvas(widthPx, heightPx);
+        this.#game.resize(widthPx, heightPx);
+        // Resizing a canvas clears it; redraw now rather than waiting for a
+        // frame that won't come while the tab is hidden.
+        this.#renderer.render(this.#game, performance.now(), this.#isTouchMode);
     }
 
+    /**
+     * @param {number} widthPx
+     * @param {number} heightPx
+     */
+    #sizeCanvas(widthPx, heightPx) {
+        this.#boardWidthPx = widthPx;
+        this.#boardHeightPx = heightPx;
+        this.#renderer.resize(widthPx, heightPx, this.#document.defaultView?.devicePixelRatio || 1);
+    }
+
+    /** A key or tap before play, or after game over, starts a game. */
     #playIfIdle() {
-        if (!this.#isOpen || this.#openTimer !== null) return;
+        if (!this.#isOpen) return;
         const state = this.#game.state;
         if (state === GameState.WAITING) {
             this.#game.play();
@@ -260,7 +317,7 @@ export class GamePanel {
      * something actually changed.
      */
     #syncStatus() {
-        const { panel, score, tip } = this.#elements;
+        const { dialog, score, tip } = this.#elements;
         const game = this.#game;
 
         if (game.score !== this.#shownScore) {
@@ -272,7 +329,7 @@ export class GamePanel {
         if (game.state !== this.#shownState) {
             this.#shownState = game.state;
             tip.textContent = (this.#isTouchMode ? TIPS.touch : TIPS.keyboard)[game.state];
-            panel.classList.toggle('is-playing', game.state === GameState.PLAYING);
+            dialog.classList.toggle('is-playing', game.state === GameState.PLAYING);
         }
     }
 }
