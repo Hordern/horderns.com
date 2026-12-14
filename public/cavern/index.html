@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cavern · Daniel Hordern · horderns.com</title>
+    <meta name="description" content="Cavern, a small side-scrolling game: fly through a cave, shoot rockets and mines, bomb targets and keep your fuel up. Plays in the browser, with a level editor." />
+    <meta property="og:title" content="Cavern" />
+    <meta property="og:description" content="A small side-scrolling game you can play in the browser, with a level editor for making your own caves." />
+    <meta property="og:url" content="https://horderns.com/cavern/" />
+    <meta property="og:type" content="website" />
+    <link rel="canonical" href="https://horderns.com/cavern/" />
+    <meta property="og:image" content="https://horderns.com/images/social.png?v=9" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="horderns.com, the site of Daniel Hordern, IT &amp; Business Systems Specialist" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Cavern" />
+    <meta name="twitter:description" content="A small side-scrolling game you can play in the browser, with a level editor for making your own caves." />
+    <meta name="twitter:image" content="https://horderns.com/images/social.png?v=9" />
+    <meta name="twitter:image:alt" content="horderns.com, the site of Daniel Hordern, IT &amp; Business Systems Specialist" />
+    <link rel="icon" href="/favicon.ico?v=9" sizes="16x16 32x32 48x48" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=9" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Inter:wght@300;400&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="/css/tokens.css?v=9">
+    <link rel="stylesheet" href="/css/base.css?v=9">
+    <link rel="stylesheet" href="/css/article.css?v=9">
+    <link rel="stylesheet" href="/css/cavern.css?v=9">
+
+    <!-- Points each module at its ?v= URL, and the name 'pixi.js' at the
+         copy of PixiJS hosted with the site. See "Releasing" in CLAUDE.md. -->
+    <script type="importmap">
+    {
+      "imports": {
+        "pixi.js": "/js/vendor/pixi/pixi.js?v=9",
+        "/js/cavern/BodyPool.js": "/js/cavern/BodyPool.js?v=9",
+        "/js/cavern/CavernApp.js": "/js/cavern/CavernApp.js?v=9",
+        "/js/cavern/CavernGame.js": "/js/cavern/CavernGame.js?v=9",
+        "/js/cavern/CavernRenderer.js": "/js/cavern/CavernRenderer.js?v=9",
+        "/js/cavern/Entity.js": "/js/cavern/Entity.js?v=9",
+        "/js/cavern/GameLoop.js": "/js/cavern/GameLoop.js?v=9",
+        "/js/cavern/Hud.js": "/js/cavern/Hud.js?v=9",
+        "/js/cavern/InputController.js": "/js/cavern/InputController.js?v=9",
+        "/js/cavern/InputState.js": "/js/cavern/InputState.js?v=9",
+        "/js/cavern/Level.js": "/js/cavern/Level.js?v=9",
+        "/js/cavern/LevelLibrary.js": "/js/cavern/LevelLibrary.js?v=9",
+        "/js/cavern/Ship.js": "/js/cavern/Ship.js?v=9",
+        "/js/cavern/Terrain.js": "/js/cavern/Terrain.js?v=9",
+        "/js/cavern/cavernPalette.js": "/js/cavern/cavernPalette.js?v=9",
+        "/js/core/palette.js": "/js/core/palette.js?v=9"
+      }
+    }
+    </script>
+    <script type="module" src="/js/cavern/play.js?v=9"></script>
+</head>
+<body>
+<div class="page page-wide">
+
+    <a class="back" href="/">&larr; horderns.com</a>
+
+    <header>
+        <span class="kicker">A game</span>
+        <h1>Cavern</h1>
+        <p class="lede">
+            Fly a small ship through a cave that keeps on scrolling. Shoot what flies, bomb what
+            sits on the ground, and hit the fuel tanks before your tank runs dry.
+        </p>
+    </header>
+
+    <!-- The game. play.js finds everything here by id; data-levels says
+         where the level list is, relative to this page. -->
+    <section class="cavern" id="cavern" data-levels="levels/index.json" aria-label="Cavern">
+        <div class="cavern-hud">
+            <span class="cavern-level" id="cavern-level">Cavern</span>
+            <span class="cavern-readout">score <span class="cavern-value" id="cavern-score">0</span></span>
+            <span class="cavern-readout">lives <span class="cavern-value" id="cavern-lives">0</span></span>
+            <span class="cavern-readout cavern-fuel" id="cavern-fuel">fuel <span class="cavern-fuel-gauge"><span class="cavern-fuel-fill" id="cavern-fuel-fill"></span></span></span>
+        </div>
+        <div class="cavern-stage" id="cavern-stage">
+            <div class="cavern-board" id="cavern-board" tabindex="0" role="application"
+                 aria-label="Cavern game. Arrow keys fly, Space fires, X drops a bomb, P pauses.">
+                <canvas id="cavern-canvas"></canvas>
+                <div class="cavern-message" id="cavern-message" aria-live="polite" hidden>
+                    <p class="cavern-message-title" id="cavern-message-title"></p>
+                    <p class="cavern-message-hint" id="cavern-message-hint"></p>
+                </div>
+                <pre class="cavern-stats" id="cavern-stats" hidden></pre>
+                <p class="cavern-fallback" id="cavern-fallback">Cavern needs JavaScript, and a browser that can draw with WebGL or a canvas.</p>
+            </div>
+        </div>
+        <div class="cavern-touch" aria-label="Game controls">
+            <div class="cavern-pad">
+                <button type="button" class="cavern-touch-btn" data-control="up" aria-label="Up">&#9650;</button>
+                <button type="button" class="cavern-touch-btn" data-control="down" aria-label="Down">&#9660;</button>
+                <button type="button" class="cavern-touch-btn" data-control="left" aria-label="Slow down">&#9664;</button>
+                <button type="button" class="cavern-touch-btn" data-control="right" aria-label="Speed up">&#9654;</button>
+            </div>
+            <div class="cavern-pad">
+                <button type="button" class="cavern-touch-btn" data-control="bomb" aria-label="Drop a bomb">bomb</button>
+                <button type="button" class="cavern-touch-btn" data-control="fire" aria-label="Fire">fire</button>
+            </div>
+        </div>
+        <p class="cavern-return" id="cavern-editor-return" hidden><a class="inline-link" href="editor/">Back to the level editor <span class="arrow">&rarr;</span></a></p>
+    </section>
+
+    <article>
+        <section>
+            <h2>How to play</h2>
+            <ul>
+                <li>Arrow keys or WASD fly the ship. You can't stop, but you can ease back or push ahead.</li>
+                <li>Space or Z fires forwards. X or B drops a bomb.</li>
+                <li>P or Escape pauses.</li>
+                <li>On a phone or tablet, use the on-screen buttons. It's easier held sideways.</li>
+            </ul>
+        </section>
+
+        <section>
+            <h2>Make your own</h2>
+            <p>Each level is a plain JSON file that sets everything: the shape of the cave, what's in it, where the checkpoints are, and every rule from the scroll speed to how much fuel a tank gives. The <a class="inline-link" href="editor/">level editor</a> makes them, and can play test one straight away.</p>
+        </section>
+
+        <section>
+            <h2>How it's built</h2>
+            <p>Plain JavaScript modules, with PixiJS to draw. The game runs its own fixed-step loop, separate from the drawing, so it plays the same at any frame rate. Press the ` key while playing to see how long each part of a frame takes.</p>
+        </section>
+    </article>
+
+    <footer class="footer">
+        <span class="footer-copy">&copy; 2026 Daniel Hordern · horderns.com</span>
+        <div class="footer-links">
+            <a class="footer-link" href="/">home</a>
+            <a class="footer-link" href="mailto:daniel@horderns.com">daniel@horderns.com</a>
+            <a class="footer-link" href="https://linkedin.com/in/danielhordern" target="_blank" rel="noopener">linkedin</a>
+        </div>
+    </footer>
+
+</div>
+</body>
+</html>

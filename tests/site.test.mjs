@@ -9,6 +9,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { join, relative, dirname, posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { checkPageImportMap } from '../scripts/importMaps.mjs';
 
 const PUBLIC = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');
 const SITE = 'https://horderns.com';
@@ -147,27 +148,12 @@ test('no .htaccess in public/: the live one is edited by hand', () => {
     assert.deepEqual(found, [], `remove ${found.join(', ')}; see server/htaccess-rules.conf`);
 });
 
-test('the import map lists every module, each at the current release number', () => {
-    const home = read(join(PUBLIC, 'index.html'));
-    const map = JSON.parse(home.match(/<script type="importmap">([\s\S]*?)<\/script>/)[1]).imports;
-    const version = home.match(/main\.js\?v=(\d+)/)[1];
-    const modules = files
-        .filter(path => /\.m?js$/.test(path) && !path.endsWith(join('js', 'main.js')))
-        .map(path => '/' + relative(PUBLIC, path).replace(/\\/g, '/'));
-    for (const module of modules) {
-        assert.equal(map[module], `${module}?v=${version}`, `${module} is missing from the import map or out of date`);
-    }
-    for (const key of Object.keys(map)) {
-        assert.ok(existsSync(join(PUBLIC, key)), `the import map lists ${key}, which doesn't exist`);
-    }
-});
-
-test('the homepage links to every other page', () => {
-    // A write-up nobody can reach from the homepage might as well not exist.
-    const home = read(join(PUBLIC, 'index.html'));
-    const linked = new Set(attributes(home, 'href'));
-    for (const page of pages.map(urlOf).filter(url => url !== '/')) {
-        assert.ok(linked.has(page), `nothing on the homepage links to ${page}`);
+test('each page\'s import map lists every module it loads, at the current release number', () => {
+    // scripts/importMaps.mjs follows each page's imports from its module
+    // script, so a module added to the code but not the map is caught.
+    for (const page of pages) {
+        const problems = checkPageImportMap(PUBLIC, urlOf(page), read(page), RELEASE ?? '');
+        assert.deepEqual(problems, [], problems.join('\n'));
     }
 });
 

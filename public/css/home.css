@@ -57,10 +57,10 @@ body {
    without being in the markup twice. */
 .toys {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: auto minmax(0, 1fr) auto;
     grid-template-areas:
-        "panels    panels"
-        "asteroids pause";
+        "panels    panels panels"
+        "asteroids games  pause";
     align-items: center;
     gap: var(--space-md);
 }
@@ -68,6 +68,7 @@ body {
 .toy-chooser   { grid-area: chooser; }
 .toy-grid      { grid-area: panels; }
 .asteroids-wrap { grid-area: asteroids; }
+.game-links    { grid-area: games; }
 .toy-pause     { grid-area: pause; justify-self: end; }
 
 .toy-grid {
@@ -158,6 +159,25 @@ body {
 .toy-pause:focus-visible { outline: var(--focus-width) solid var(--color-accent); outline-offset: 2px; border-radius: 2px; }
 /* With reduced motion nothing moves, so there is nothing to pause. */
 @media (prefers-reduced-motion: reduce) { .toy-pause { display: none; } }
+
+/* Links to Cavern and its editor, beside the Asteroids bar: small quiet
+   text, like the pause button. */
+.game-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2xs) var(--space-md);
+    font-size: var(--text-sm);
+}
+.game-link {
+    color: var(--color-text-muted);
+    text-decoration: none;
+    letter-spacing: 0.03em;
+    transition: color var(--duration);
+}
+.game-link:hover { color: var(--color-text); }
+.game-link:hover .arrow { margin-left: 4px; }
+.game-link:focus-visible { outline: var(--focus-width) solid var(--color-accent); outline-offset: 2px; border-radius: 2px; }
 
 /* ── Asteroids ──
    Two parts: a play button that sits on the page, and the game window, a
@@ -322,10 +342,12 @@ body.is-game-open { overflow: hidden; }
 /* ── Phones: one panel with a chooser ── */
 @media (max-width: 767.98px) {
     .toys {
+        grid-template-columns: minmax(0, 1fr) auto;
         grid-template-areas:
             "chooser   pause"
             "panels    panels"
-            "asteroids asteroids";
+            "asteroids asteroids"
+            "games     games";
     }
     .toy-chooser { display: flex; gap: 18px; }
     /* Asteroids isn't paused by it, so it steps aside while that's chosen. */
@@ -411,7 +433,6 @@ a.project-card:hover,
     font-weight: 400;
     line-height: 1.2;
 }
-.arrow { color: var(--color-accent); transition: margin var(--duration); }
 a.project-card:hover .project-name .arrow,
 .card-link:hover .arrow { margin-left: 6px; }
 

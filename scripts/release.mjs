@@ -4,7 +4,8 @@
 //      the new CSS, JavaScript and images instead of their week-old cached
 //      copies
 //   2. checks every local CSS, JS and image URL in the pages carries that
-//      number, and the homepage's import map lists every module at it
+//      number, and each page's import map lists every module the page
+//      loads at it (see scripts/importMaps.mjs)
 //   3. runs the tests
 //   4. builds ../horderns-upload.zip from public/: index.html at the top
 //      level, files 644, folders 755, no .DS_Store or other hidden files
@@ -15,11 +16,12 @@
 //                                       typo fix)
 //
 // Plain Node, no packages. The zip is made with the system's zip command.
-import { readFileSync, writeFileSync, readdirSync, statSync, existsSync, mkdtempSync, cpSync, rmSync, chmodSync } from 'node:fs';
+import { readFileSync, writeFileSync, readdirSync, statSync, mkdtempSync, cpSync, rmSync, chmodSync } from 'node:fs';
 import { join, relative, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { checkPageImportMap } from './importMaps.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PUBLIC = join(ROOT, 'public');
@@ -96,20 +98,13 @@ function checkAssetUrls(version) {
     console.log(`Every CSS, JS and image URL carries ?v=${version}`);
 }
 
-/** Every module must be in the import map, at the current number. */
-function checkImportMap(version) {
-    const home = readFileSync(join(PUBLIC, 'index.html'), 'utf8');
-    const block = home.match(/<script type="importmap">([\s\S]*?)<\/script>/);
-    if (!block) fail('the homepage has no import map.');
-    const map = JSON.parse(block[1]).imports;
-    const modules = walk(join(PUBLIC, 'js'))
-        .filter(path => /\.m?js$/.test(path) && relative(PUBLIC, path) !== join('js', 'main.js'))
-        .map(path => '/' + relative(PUBLIC, path).split(/[\\/]/).join('/'));
-    const missing = modules.filter(module => map[module] !== `${module}?v=${version}`);
-    if (missing.length) fail(`add these to the import map in index.html:\n  ${missing.map(m => `"${m}": "${m}?v=${version}"`).join(',\n  ')}`);
-    const extra = Object.keys(map).filter(key => !existsSync(join(PUBLIC, key)));
-    if (extra.length) fail(`the import map lists files that don't exist: ${extra.join(', ')}`);
-    console.log(`Import map lists all ${modules.length} modules`);
+/** Every page that loads modules maps each one it loads to the current number. */
+function checkImportMaps(version) {
+    const problems = pages.flatMap(page =>
+        checkPageImportMap(PUBLIC, relative(PUBLIC, page), readFileSync(page, 'utf8'), version));
+    if (problems.length) fail(problems.join('\n'));
+    const withMaps = pages.filter(page => readFileSync(page, 'utf8').includes('<script type="module"')).length;
+    console.log(`Import maps match the modules on all ${withMaps} pages that load them`);
 }
 
 function runTests() {
@@ -155,6 +150,6 @@ function buildZip() {
 const noBump = process.argv.includes('--no-bump');
 const version = noBump ? currentVersion() : bump(currentVersion());
 checkAssetUrls(version);
-checkImportMap(version);
+checkImportMaps(version);
 runTests();
 buildZip();

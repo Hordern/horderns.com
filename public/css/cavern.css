@@ -1,0 +1,280 @@
+/* cavern.css: the Cavern game page and its level editor. Loaded after
+   article.css, which gives the header and the text below the game.
+   Colours and shared values come from tokens.css. */
+
+/* Both pages need more width than a write-up: the board and the map. */
+.page.page-wide { max-width: 940px; }
+
+/* ── The game ── */
+.cavern { display: flex; flex-direction: column; gap: var(--space-sm); }
+
+.cavern-hud {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-xs) var(--space-lg);
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+}
+.cavern-level { margin-right: auto; color: var(--color-text-soft); }
+.cavern-value { color: var(--color-text); font-variant-numeric: tabular-nums; }
+
+/* The fuel gauge's fill is scaled by Hud.js (transform, not width, so a
+   change doesn't make the browser lay the page out again). */
+.cavern-fuel { display: inline-flex; align-items: center; gap: var(--space-xs); }
+.cavern-fuel-gauge {
+    display: inline-block;
+    width: 96px;
+    height: 8px;
+    border: var(--border-width) solid var(--color-border-strong);
+    border-radius: var(--radius-pill);
+    overflow: hidden;
+    background: var(--color-fill);
+}
+.cavern-fuel-fill {
+    display: block;
+    height: 100%;
+    background: var(--cavern-fuel);
+    transform-origin: left center;
+    transition: background var(--duration);
+}
+.cavern-fuel.is-low .cavern-fuel-fill { background: var(--cavern-rocket); }
+
+.cavern-stage { display: flex; justify-content: center; }
+
+/* The board is exactly the canvas's size (Pixi sets that). Until the
+   game starts it holds the space with the usual 5:3 shape, so the page
+   doesn't jump. */
+.cavern-board,
+.editor-board {
+    position: relative;
+    line-height: 0;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    background: var(--cavern-sky);
+}
+.cavern:not(.is-ready) .cavern-board { width: 100%; aspect-ratio: 5 / 3; }
+.cavern-board:focus-visible,
+.editor-board:focus-visible { outline: var(--focus-width) solid var(--color-accent); outline-offset: 3px; }
+.cavern-board canvas,
+.editor-board canvas { display: block; }
+
+/* Messages over the board ("Level complete" and so on). */
+.cavern-message {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-xs);
+    padding: var(--space-lg);
+    line-height: 1.4;
+    text-align: center;
+    color: var(--game-text);
+    background: color-mix(in srgb, var(--cavern-sky) 55%, transparent);
+    pointer-events: none;
+}
+.cavern-message[hidden] { display: none; }
+.cavern-message-title,
+.cavern-message-hint { color: var(--game-text); line-height: 1.4; }   /* article.css colours every p; these sit on the dark board */
+.cavern-message-title { font-family: var(--font-serif); font-size: var(--text-heading); }
+.cavern-message-hint { font-size: var(--text-sm); }
+
+/* The loop's timing figures, for tuning (the ` key). */
+.cavern-stats {
+    position: absolute;
+    top: var(--space-xs);
+    left: var(--space-xs);
+    margin: 0;
+    padding: var(--space-xs) var(--space-sm);
+    font: var(--text-xs) / 1.45 ui-monospace, SFMono-Regular, Menlo, monospace;
+    color: var(--game-text);
+    background: color-mix(in srgb, var(--cavern-sky) 80%, transparent);
+    border-radius: var(--radius-sm);
+    pointer-events: none;
+}
+.cavern-stats[hidden] { display: none; }
+
+/* Shown until the game starts, and in place of it if it can't. */
+.cavern-fallback {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-lg);
+    line-height: 1.5;
+    text-align: center;
+    font-size: var(--text-sm);
+}
+.cavern .cavern-fallback,
+.editor .cavern-fallback { color: var(--game-text); }   /* beats article.css's colour for p */
+.cavern-fallback[hidden] { display: none; }
+
+/* Touch controls: only on touch screens. Arrows in a cross on the left,
+   bomb and fire on the right, where thumbs rest. */
+.cavern-touch { display: none; }
+@media (pointer: coarse) {
+    .cavern-touch {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: var(--space-md);
+    }
+}
+.cavern-pad { display: grid; gap: var(--space-xs); }
+.cavern-pad:first-child {
+    grid-template-areas:
+        ".    up    ."
+        "left .     right"
+        ".    down  .";
+}
+.cavern-pad:last-child { grid-auto-flow: column; align-items: end; }
+.cavern-touch-btn[data-control="up"]    { grid-area: up; }
+.cavern-touch-btn[data-control="down"]  { grid-area: down; }
+.cavern-touch-btn[data-control="left"]  { grid-area: left; }
+.cavern-touch-btn[data-control="right"] { grid-area: right; }
+.cavern-touch-btn {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    border: var(--border-width) solid var(--color-border-strong);
+    background: var(--color-surface-hover);
+    color: var(--color-text-soft);
+    font: inherit;
+    font-size: var(--text-sm);
+    line-height: 1;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+}
+.cavern-touch-btn[data-control="fire"] { width: 68px; height: 68px; }
+.cavern-touch-btn.is-held { background: var(--color-accent-wash); border-color: var(--color-accent-line); color: var(--color-text); }
+
+/* A phone held sideways has no room under the board, so the two pads
+   move to either side of it: the controls' wrapper steps out of the way
+   (display: contents) and its pads join the game's grid. */
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 540px) {
+    .cavern {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        grid-template-areas:
+            "hud   hud   hud"
+            "left  stage right"
+            "back  back  back";
+        align-items: center;
+        gap: var(--space-xs) var(--space-md);
+    }
+    .cavern-hud    { grid-area: hud; }
+    .cavern-stage  { grid-area: stage; }
+    .cavern-touch  { display: contents; }
+    .cavern-pad:first-child { grid-area: left; }
+    .cavern-pad:last-child  { grid-area: right; grid-auto-flow: row; justify-items: center; }
+    .cavern-return { grid-area: back; }
+}
+
+.cavern-return { font-size: var(--text-md); }
+.cavern-return[hidden] { display: none; }
+
+/* ── The level editor ── */
+.editor { display: flex; flex-direction: column; gap: var(--space-sm); }
+
+.editor-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-xs);
+}
+.editor-tools,
+.editor-history,
+.editor-actions,
+.editor-built-in { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+
+.editor-btn,
+.editor select {
+    font: inherit;
+    font-size: var(--text-sm);
+    line-height: 1.2;
+    padding: 6px 10px;
+    color: var(--color-text-soft);
+    background: var(--color-surface);
+    border: var(--border-width) solid var(--color-border-strong);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: background var(--duration-fast), border-color var(--duration-fast);
+}
+.editor-btn:hover:not(:disabled) { background: var(--color-surface-hover); color: var(--color-text); }
+.editor-btn[aria-pressed="true"] { color: var(--color-text); background: var(--color-accent-wash); border-color: var(--color-accent-line); }
+.editor-btn:disabled { opacity: 0.45; cursor: default; }
+.editor-btn:focus-visible,
+.editor select:focus-visible,
+.editor-file:focus-within { outline: var(--focus-width) solid var(--color-accent); outline-offset: 2px; }
+.editor-btn-main { color: var(--color-text); border-color: var(--color-accent-line); }
+
+/* The file picker is the label; its real input is hidden but still
+   reachable by keyboard (focus shows on the label). */
+.editor-file { position: relative; }
+.editor-file input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    width: 100%;
+    cursor: pointer;
+}
+
+.editor-board { cursor: crosshair; touch-action: none; }
+.editor:not(.is-ready) .editor-board { width: 100%; aspect-ratio: 2 / 1; }
+
+.editor-scroll { width: 100%; accent-color: var(--color-accent); }
+
+.editor-under {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-2xs) var(--space-lg);
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+}
+.editor-readout { font-variant-numeric: tabular-nums; }
+.editor-status.is-problem {
+    color: var(--color-text);
+    padding-left: var(--space-xs);
+    border-left: var(--focus-width) solid var(--color-accent);
+}
+
+.editor-settings { display: flex; flex-direction: column; gap: var(--space-md); margin-top: var(--space-xs); }
+.editor-group {
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    padding: var(--space-sm) var(--space-lg) var(--space-lg);
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: var(--space-sm) var(--space-md);
+}
+.editor-group legend {
+    font-family: var(--font-serif);
+    font-size: 1.25rem;
+    padding: 0 var(--space-2xs);
+}
+/* The generated rule and score fields join their fieldset's grid. */
+.editor-fields { display: contents; }
+.editor-field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2xs);
+    font-size: var(--text-sm);
+    color: var(--color-text-soft);
+}
+.editor-field input {
+    font: inherit;
+    color: var(--color-text);
+    padding: 6px 8px;
+    background: var(--color-surface-hover);
+    border: var(--border-width) solid var(--color-border-strong);
+    border-radius: var(--radius-xs);
+}
+.editor-field input:focus-visible { outline: var(--focus-width) solid var(--color-accent); outline-offset: 1px; }
+.editor-field input[aria-invalid="true"] { border-color: var(--color-accent); }

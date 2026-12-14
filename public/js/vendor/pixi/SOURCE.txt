@@ -1,0 +1,28 @@
+PixiJS 8.23.0, a 2D WebGL and canvas renderer by PixiJS and its contributors.
+https://pixijs.com  https://github.com/pixijs/pixijs
+
+pixi.js is dist/pixi.min.mjs from the npm package pixi.js@8.23.0
+(https://registry.npmjs.org/pixi.js/-/pixi.js-8.23.0.tgz, whose published
+sha512 integrity was checked before unpacking).
+
+It is renamed to .js because the web host serves .mjs files as
+application/octet-stream, and browsers won't run a module with that type.
+Only the name changed; the contents are byte for byte the same, including
+its last line pointing at a source map that isn't hosted (browsers only ask
+for it when developer tools are open).
+
+SHA-256: 80c1bfa29b207c611b66551f92de5b368b7c0e457b835682907dec274af21bd9
+
+It is a single bundled module with no imports of its own. Pages load it
+through their import map under the name "pixi.js", so the code imports it
+the standard way: import { Sprite } from 'pixi.js'. LICENSE is the
+package's MIT licence.
+
+Its types are in types/pixi.d.ts at the top of the repo (dist/pixi.js.d.ts
+from the same package, SHA-256 a820c62e9ec578242dbb8f90f33cf463e3da4ef3eb93d5b1cda2e59b590200b8), outside public/ so they are never
+uploaded. tsconfig.json points 'pixi.js' at them for type checking.
+
+Only the Cavern game (js/cavern/CavernRenderer.js) uses it. To upgrade,
+copy the new version's dist/pixi.min.mjs to pixi.js, dist/pixi.js.d.ts to
+types/pixi.d.ts and its LICENSE over LICENSE, update this note, and check
+the game and editor still draw.

@@ -56,6 +56,26 @@ export function readPalette(root) {
 }
 
 /**
+ * Reads a set of colour tokens by name, for code outside the homepage toys
+ * (the Cavern game) that wants the same treatment: every colour comes from
+ * tokens.css, normalised to text a canvas or WebGL library understands.
+ * @template {string} K
+ * @param {Element} root  Usually document.documentElement.
+ * @param {Readonly<Record<K, string>>} tokens  key -> custom property name
+ * @returns {Readonly<Record<K, string>>}
+ */
+export function readColourTokens(root, tokens) {
+    const style = getComputedStyle(root);
+    const probe = createColourProbe(root.ownerDocument);
+    /** @type {Record<string, string>} */
+    const colours = {};
+    for (const [key, name] of Object.entries(tokens)) {
+        colours[key] = normaliseColour(probe, style.getPropertyValue(/** @type {string} */ (name)).trim());
+    }
+    return Object.freeze(/** @type {Record<K, string>} */ (colours));
+}
+
+/**
  * A throwaway 2D context used only to turn CSS colour text into a plain
  * hex or rgba() string. A token can legally be written as color-mix(),
  * a named colour or anything else CSS accepts; WebGL code can't read

@@ -78,6 +78,26 @@
     --game-ship:       var(--color-accent);
     --game-flame:      var(--peach);
 
+    /* ── Roles: Cavern, the side-scrolling game (read by js/cavern/cavernPalette.js) ──
+       The cave is drawn on the same near-black as Asteroids. Things that
+       hurt you are warm (rockets coral, mines grey), things you want are
+       peach (fuel) or pale (targets), and the ship is the accent. The
+       editor's markers and grid use the quiet grey. */
+    --cavern-sky:       var(--night);
+    --cavern-rock:      var(--aubergine);
+    --cavern-rock-edge: var(--plum);
+    --cavern-ship:      var(--color-accent);
+    --cavern-flame:     var(--peach);
+    --cavern-rocket:    var(--coral);
+    --cavern-fuel:      var(--peach);
+    --cavern-target:    var(--paper-light);
+    --cavern-mine:      var(--stone-500);
+    --cavern-shot:      var(--paper-light);
+    --cavern-bomb:      var(--peach);
+    --cavern-blast:     var(--peach);
+    --cavern-marker:    var(--stone-500);
+    --cavern-highlight: var(--color-accent);
+
     /* ── Fonts ── */
     --font-serif: 'Cormorant Garamond', serif;
     --font-sans:  'Inter', sans-serif;

@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cavern level editor · Daniel Hordern · horderns.com</title>
+    <meta name="description" content="A map editor for Cavern: draw the cave, place rockets, fuel, targets and mines, set every rule, then play test or download the level file." />
+    <meta property="og:title" content="Cavern level editor" />
+    <meta property="og:description" content="Draw a cave, fill it, set the rules, and play test it straight away." />
+    <meta property="og:url" content="https://horderns.com/cavern/editor/" />
+    <meta property="og:type" content="website" />
+    <link rel="canonical" href="https://horderns.com/cavern/editor/" />
+    <meta property="og:image" content="https://horderns.com/images/social.png?v=9" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="horderns.com, the site of Daniel Hordern, IT &amp; Business Systems Specialist" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Cavern level editor" />
+    <meta name="twitter:description" content="Draw a cave, fill it, set the rules, and play test it straight away." />
+    <meta name="twitter:image" content="https://horderns.com/images/social.png?v=9" />
+    <meta name="twitter:image:alt" content="horderns.com, the site of Daniel Hordern, IT &amp; Business Systems Specialist" />
+    <link rel="icon" href="/favicon.ico?v=9" sizes="16x16 32x32 48x48" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=9" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Inter:wght@300;400&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="/css/tokens.css?v=9">
+    <link rel="stylesheet" href="/css/base.css?v=9">
+    <link rel="stylesheet" href="/css/article.css?v=9">
+    <link rel="stylesheet" href="/css/cavern.css?v=9">
+
+    <!-- Points each module at its ?v= URL, and the name 'pixi.js' at the
+         copy of PixiJS hosted with the site. See "Releasing" in CLAUDE.md. -->
+    <script type="importmap">
+    {
+      "imports": {
+        "pixi.js": "/js/vendor/pixi/pixi.js?v=9",
+        "/js/cavern/BodyPool.js": "/js/cavern/BodyPool.js?v=9",
+        "/js/cavern/CavernGame.js": "/js/cavern/CavernGame.js?v=9",
+        "/js/cavern/CavernRenderer.js": "/js/cavern/CavernRenderer.js?v=9",
+        "/js/cavern/EditorPage.js": "/js/cavern/EditorPage.js?v=9",
+        "/js/cavern/Entity.js": "/js/cavern/Entity.js?v=9",
+        "/js/cavern/Level.js": "/js/cavern/Level.js?v=9",
+        "/js/cavern/LevelEditor.js": "/js/cavern/LevelEditor.js?v=9",
+        "/js/cavern/LevelLibrary.js": "/js/cavern/LevelLibrary.js?v=9",
+        "/js/cavern/Ship.js": "/js/cavern/Ship.js?v=9",
+        "/js/cavern/Terrain.js": "/js/cavern/Terrain.js?v=9",
+        "/js/cavern/cavernPalette.js": "/js/cavern/cavernPalette.js?v=9",
+        "/js/core/palette.js": "/js/core/palette.js?v=9"
+      }
+    }
+    </script>
+    <script type="module" src="/js/cavern/edit.js?v=9"></script>
+</head>
+<body>
+<div class="page page-wide">
+
+    <a class="back" href="../">&larr; Cavern</a>
+
+    <header>
+        <span class="kicker">Cavern</span>
+        <h1>Level editor</h1>
+        <p class="lede">
+            Draw a cave, fill it, set the rules, then play test it. Your work is saved in this
+            browser as you go. Download the level to keep a copy.
+        </p>
+    </header>
+
+    <!-- The editor. edit.js finds everything here by id. data-levels is
+         the built-in level list and data-play the game page, both
+         relative to this page. -->
+    <section class="editor" id="editor" data-levels="../levels/index.json" data-play="../?playtest" aria-label="Level editor">
+        <div class="editor-toolbar" role="toolbar" aria-label="Tools">
+            <div class="editor-tools">
+                <button type="button" class="editor-btn" data-tool="ceiling" aria-pressed="false" title="Key 1">ceiling</button>
+                <button type="button" class="editor-btn" data-tool="floor" aria-pressed="true" title="Key 2">floor</button>
+                <button type="button" class="editor-btn" data-tool="rocket" aria-pressed="false" title="Key 3">rocket</button>
+                <button type="button" class="editor-btn" data-tool="fuel" aria-pressed="false" title="Key 4">fuel</button>
+                <button type="button" class="editor-btn" data-tool="target" aria-pressed="false" title="Key 5">target</button>
+                <button type="button" class="editor-btn" data-tool="mine" aria-pressed="false" title="Key 6">mine</button>
+                <button type="button" class="editor-btn" data-tool="checkpoint" aria-pressed="false" title="Key 7">checkpoint</button>
+                <button type="button" class="editor-btn" data-tool="erase" aria-pressed="false" title="Key 8">erase</button>
+            </div>
+            <div class="editor-history">
+                <button type="button" class="editor-btn" id="editor-undo" disabled>undo</button>
+                <button type="button" class="editor-btn" id="editor-redo" disabled>redo</button>
+            </div>
+        </div>
+
+        <div class="editor-stage" id="editor-stage">
+            <div class="editor-board" id="editor-board" tabindex="0" role="application"
+                 aria-label="Level map. Choose a tool, then click or drag. Arrow keys scroll, keys 1 to 8 choose tools.">
+                <canvas id="editor-canvas"></canvas>
+                <p class="cavern-fallback" id="editor-fallback">The editor needs JavaScript, and a browser that can draw with WebGL or a canvas.</p>
+            </div>
+        </div>
+        <input class="editor-scroll" id="editor-scroll" type="range" min="0" max="0" step="1" value="0" aria-label="Scroll along the cave">
+        <div class="editor-under">
+            <p class="editor-readout" id="editor-readout">column 0 · height 0</p>
+            <p class="editor-status" id="editor-status" aria-live="polite"></p>
+        </div>
+
+        <div class="editor-actions">
+            <button type="button" class="editor-btn editor-btn-main" id="editor-playtest">play test</button>
+            <button type="button" class="editor-btn" id="editor-download">download</button>
+            <label class="editor-btn editor-file">open a file<input type="file" id="editor-open-file" accept=".json,application/json"></label>
+            <span class="editor-built-in">
+                <label class="visually-hidden" for="editor-built-in">Built-in level</label>
+                <select id="editor-built-in"></select>
+                <button type="button" class="editor-btn" id="editor-open-built-in">open</button>
+            </span>
+            <button type="button" class="editor-btn" id="editor-new">new level</button>
+        </div>
+
+        <form class="editor-settings" id="editor-settings" autocomplete="off">
+            <fieldset class="editor-group">
+                <legend>Level</legend>
+                <label class="editor-field" for="editor-name"><span>Name</span><input type="text" id="editor-name" maxlength="60"></label>
+                <label class="editor-field" for="editor-columns"><span>Length in columns</span><input type="number" id="editor-columns" min="2" max="5000" step="1" inputmode="numeric"></label>
+            </fieldset>
+            <fieldset class="editor-group">
+                <legend>Rules</legend>
+                <div class="editor-fields" id="editor-rules"></div>
+            </fieldset>
+            <fieldset class="editor-group">
+                <legend>Scores</legend>
+                <div class="editor-fields" id="editor-scores"></div>
+            </fieldset>
+        </form>
+    </section>
+
+    <article>
+        <section>
+            <h2>Using it</h2>
+            <ul>
+                <li>Ceiling and floor: drag across the map to draw the cave's edges. The cave never closes up completely.</li>
+                <li>Rocket, fuel and target sit on the floor of the column you click. A mine floats where you click.</li>
+                <li>Checkpoints are where the ship comes back after a crash. The pink one is the start, and the pink box shows what the player sees first.</li>
+                <li>Scroll with the slider, the mouse wheel or the arrow keys. Ctrl or Cmd+Z undoes.</li>
+                <li>The game checks a level before it plays it. If something is wrong, the line under the map says what.</li>
+            </ul>
+        </section>
+    </article>
+
+    <footer class="footer">
+        <span class="footer-copy">&copy; 2026 Daniel Hordern · horderns.com</span>
+        <div class="footer-links">
+            <a class="footer-link" href="/">home</a>
+            <a class="footer-link" href="mailto:daniel@horderns.com">daniel@horderns.com</a>
+            <a class="footer-link" href="https://linkedin.com/in/danielhordern" target="_blank" rel="noopener">linkedin</a>
+        </div>
+    </footer>
+
+</div>
+</body>
+</html>
