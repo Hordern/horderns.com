@@ -38,12 +38,13 @@
     <header>
         <span class="kicker">Home Assistant · 2026</span>
         <h1>One Daikin, ten zones, and a controller I built myself<span class="dot">.</span></h1>
-        <p class="lede">Our house has one ducted Daikin, controlled through an AirTouch 5 with ten zones. Getting every room comfortable meant adjusting the zones, often twice a day. So I built my own controller in Home Assistant.</p>
+        <p class="lede">Ten zones, one ducted Daikin and a house full of different opinions about temperature.</p>
     </header>
 
     <article>
         <section>
-            <p>It chooses between heating and cooling, manages individual room temperatures across ten zones and writes down why it makes each decision. It's been running the house since October.</p>
+            <p>It's all controlled through an AirTouch 5. Getting every room comfortable meant adjusting the zones, often twice a day.</p>
+            <p>So I built my own controller in Home Assistant. It chooses between heating and cooling, manages individual room temperatures across ten zones and writes down why it makes each decision. It's been running the house since October.</p>
         </section>
 
         <figure class="shot shot-narrow">
@@ -55,7 +56,7 @@
             <h2>The problem</h2>
             <p>Six zones have an AirTouch temperature sensor and their own setpoint. The other four (the living room, entry, bathroom and garage) are controlled by damper percentages.</p>
             <p>The trouble is that the zones don't behave independently. When a bedroom reaches its target and closes, spare warm air spills into other rooms. If I wanted Bed 4 at 22°C and the living room at 20°C, the living room ended up warmer. Cooling had the same problem in reverse.</p>
-            <p>It became a daily job, adjusting the zones in the morning and again later in the day.</p>
+            <p>My mornings started with a lap of the AirTouch screen, and the afternoons often needed a second one.</p>
             <p>The hardware has some interesting quirks, too:</p>
             <ul>
                 <li>With Auto On enabled, switching on a zone starts the whole system, even straight after you've turned it off.</li>
@@ -89,6 +90,7 @@
 
         <section>
             <h2>How it's built</h2>
+            <p>I built it the way I'd approach a business system: one source of truth, tests before go-live, a dry run, and logs for when something goes wrong.</p>
             <p>A Python generator of around 2,600 lines produces about 7,400 lines of YAML for the controller and its dashboard. A new setting can be added in one place and carried through to the logic, dashboard and logging.</p>
             <p>The code separates the thinking from the doing.</p>
         </section>
@@ -134,6 +136,7 @@
 
         <section>
             <h2>What went wrong along the way</h2>
+            <p>These are the problems I enjoy chasing. The system says it's working, but something tells you otherwise.</p>
             <p><strong>The first stop didn't stick.</strong> The controller turned the Daikin off and sent the zones their settings. Auto On started it again within a second. Auto On is now off, and nothing is sent to the zones as part of the stop.</p>
             <p><strong>Half a second at a phase change.</strong> One room was briefly compared with the new phase's bias on the old band. That was enough to start 11 minutes of heating on a 17°C day. Decisions now wait for a configurable settling period.</p>
             <p><strong>Three days without cooling.</strong> In December, the AirTouch ignored new setpoints for two rooms while the aircon was off. Around 180 starts were refused as "zones not ready", and nothing told me.</p>
