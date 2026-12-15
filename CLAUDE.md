@@ -24,7 +24,7 @@ Assume everyone will read every file, comment, commit message and branch name.
 
 1. Site name, small name and job line, short intro
 2. Toys: lines and Boids side by side, Asteroids below, with small links to Cavern and its level editor beside the Asteroids bar
-3. Things I've built: LeadLens, Help Desk Warm-up, Fitness Dashboard
+3. Things I've built: LeadLens, Help Desk Warm-up, Fitness Dashboard, Climate controller
 4. The day job: short paragraphs, linking to the PrintIQ and Keeping IT running pages
 5. Before that: a few short paragraphs, undated
 6. What I work with: one plain line, small labelled groups of tags in one panel (only the PrintIQ tag and the Microsoft 365 group name link, to their pages), with SC-900 as the last row
