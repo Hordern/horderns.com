@@ -97,3 +97,8 @@ section p + p, section p + ul { margin-top: var(--space-sm); }
 @media (max-width: 767.98px) { .shot { margin-inline: 0; } }
 
 .project-links { display: flex; flex-wrap: wrap; gap: 6px 20px; }
+
+/* A tall screenshot (a phone-width card) would fill the screen at full width, so it sits narrower and centred */
+.shot.shot-narrow { max-width: 420px; margin-inline: auto; }
+ol { padding-left: 1.3rem; display: flex; flex-direction: column; gap: 6px; }
+section p + ol, section ol + p, section ul + p { margin-top: var(--space-sm); }

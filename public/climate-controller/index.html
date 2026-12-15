@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>One Daikin, ten zones, and a controller I built myself · horderns.com</title>
+    <meta name="description" content="A Home Assistant controller for our ducted Daikin and its ten AirTouch zones: a state machine, a Python generator, offline tests, and what went wrong along the way." />
+    <meta property="og:title" content="One Daikin, ten zones, and a controller I built myself" />
+    <meta property="og:description" content="A Home Assistant controller for our ducted Daikin and its ten AirTouch zones: a state machine, a Python generator, offline tests, and what went wrong along the way." />
+    <meta property="og:url" content="https://horderns.com/climate-controller/" />
+    <meta property="og:type" content="article" />
+    <link rel="canonical" href="https://horderns.com/climate-controller/" />
+    <meta property="og:image" content="https://horderns.com/images/social.png?v=10" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="horderns.com, the site of Daniel Hordern, IT &amp; Business Systems Specialist" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="One Daikin, ten zones, and a controller I built myself" />
+    <meta name="twitter:description" content="A Home Assistant controller for our ducted Daikin and its ten AirTouch zones: a state machine, a Python generator, offline tests, and what went wrong along the way." />
+    <meta name="twitter:image" content="https://horderns.com/images/social.png?v=10" />
+    <meta name="twitter:image:alt" content="horderns.com, the site of Daniel Hordern, IT &amp; Business Systems Specialist" />
+    <link rel="icon" href="/favicon.ico?v=10" sizes="16x16 32x32 48x48" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=10" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Inter:wght@300;400&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="/css/tokens.css?v=10">
+    <link rel="stylesheet" href="/css/base.css?v=10">
+    <link rel="stylesheet" href="/css/article.css?v=10">
+</head>
+<body>
+<div class="page">
+
+    <a class="back" href="/">&larr; horderns.com</a>
+
+    <header>
+        <span class="kicker">Home Assistant · 2026</span>
+        <h1>One Daikin, ten zones, and a controller I built myself<span class="dot">.</span></h1>
+        <p class="lede">Our house has one ducted Daikin, controlled through an AirTouch 5 with ten zones. Getting every room comfortable used to mean walking through the zones on the AirTouch screen, often twice a day. So I built my own controller in Home Assistant.</p>
+    </header>
+
+    <article>
+        <section>
+            <p>It chooses between heating and cooling, calculates individual room temperature targets, manages all ten zones and writes down why it makes each decision. It's been running the house since October.</p>
+        </section>
+
+        <figure class="shot shot-narrow">
+            <img src="/images/climate-dial.webp?v=10" width="1044" height="1140" alt="The Climate page in Home Assistant: a dial showing a heat-to of 21 and a cool-to of 24 degrees, the status Idle in the Day phase, the reason 'every room is inside its band', the outside temperature and forecast, and today's run time.">
+            <figcaption>The Climate page, live. The reason line is the controller explaining itself.</figcaption>
+        </figure>
+
+        <section>
+            <h2>The problem</h2>
+            <p>Six of the ten zones have an AirTouch temperature sensor and their own setpoint. The other four (the living room, entry, bathroom and garage, where the home battery lives) are controlled by damper percentages.</p>
+            <p>In my installation, the zones don't behave independently. When heating, the system works to the warmest zone's setpoint, and when a bedroom reaches its target and closes, the spare warm air spills into other zones, including the living room. If I wanted Bed 4 at 22°C and the living room at 20°C, the living room ended up warmer. Cooling had the same problem in reverse.</p>
+            <p>It became a daily job. Early each morning I'd go through the zones to warm up the living room and main bedroom, then later set each zone again for the day. As summer approached, I had to switch between heating and cooling by hand and redo every zone each time.</p>
+            <p>The hardware also has some quirks that make simple automation risky:</p>
+            <ul>
+                <li>With Auto On enabled, switching on any AirTouch zone starts the whole system, even straight after you've turned it off.</li>
+                <li>A zone reports "off" whenever the aircon is off, even when the zone itself is enabled. Its real state is in a different attribute.</li>
+                <li>The unit needs a minimum airflow, so some zones always have to be available to take the spare air.</li>
+                <li>The Daikin compares its target with the console's reading, not the rooms. One cold morning the console read 20.8°C against a 19.5°C target while the bedrooms sat between 17°C and 19.8°C. For half an hour only the fan ran, while Home Assistant said it was heating.</li>
+            </ul>
+        </section>
+
+        <section>
+            <h2>Building on something I'd already developed</h2>
+            <p>My Home Assistant setup started with dashboards, timers and individual automations. I hadn't intended to build a framework, but over time it evolved into one.</p>
+            <p>Part of that framework is my House Schedule, which has six stages: Early Morning, Morning, Day, Evening, Night and Sleep. Some transitions are scheduled by the clock, others follow the sun. Good Night puts the house into Sleep, and Good Morning takes it into Morning.</p>
+            <p>Rather than building another scheduling system for the aircon, I plugged the climate controller into the framework. It follows the house stage, using five climate phases, with Night and Evening sharing the same one. The house already knew what part of the day it was in. I just needed to define what that meant for heating and cooling.</p>
+        </section>
+
+        <section>
+            <h2>What it does now</h2>
+            <p>Now I set it once and leave it.</p>
+            <p>Each phase has a master temperature to heat to and one to cool to, which I call the band. Each temperature-controlled room has its own bias from that band for each phase, or Off, which leaves the room out.</p>
+            <p>The biases are what make it livable. Not everyone in the house likes the same temperature: our bedroom is set less cool than some of the others, and the theatre wants something different again. If I want the whole house a degree warmer, I change one number and every temperature-controlled room moves with it, keeping its individual offset.</p>
+            <p>When the phase changes, the controller can gradually ramp temperatures from the previous phase's band towards the new one. I can also hold the temperature band or put the controller into away mode.</p>
+        </section>
+
+        <figure class="shot">
+            <img src="/images/climate-rooms.webp?v=10" width="1040" height="655" loading="lazy" alt="Room tiles for Master, Study, Theatre, Bed 2, Bed 3, Bed 4 and Living, each with its temperature, its heat-to and cool-to range and how far its zone is open, plus tiles for the garage sensor, outside and the AirTouch console.">
+            <figcaption>Each room's temperature, its target range for the current phase, and its airflow.</figcaption>
+        </figure>
+
+        <section>
+            <h2>Heating and cooling</h2>
+            <p>The controller looks at the rooms that have a temperature target. If the room furthest from its target is outside a configurable margin, and the outdoor temperature allows it, the controller starts heating or cooling, whichever is needed. Nobody has to switch modes when the seasons turn.</p>
+            <p>The living room is a little different. It doesn't have an AirTouch temperature sensor, but it has its own temperature sensors in Home Assistant. The controller gives it its own targets and biases, adjusts its damper percentage and lets it call for heating or cooling. That gives me seven rooms that can call for heating or cooling across the ten zones.</p>
+            <p>The controller can also boost airflow to rooms that need it at the start of a run and close rooms that are already comfortable. Designated spill zones stay available to take the spare air, and the four percentage-controlled zones have their airflow managed from a separate table.</p>
+            <p>It stops when the rooms are back within the required tolerance, subject to its minimum run time.</p>
+        </section>
+
+        <section>
+            <h2>Weather and solar</h2>
+            <p>The forecast adjusts the band. A cold night makes the evening a little warmer, and a hot day starts cooling earlier, optionally only when there's solar power to spare.</p>
+            <p>The garage is only ever cooled, to look after the battery, and raises an alarm if it gets too hot.</p>
+        </section>
+
+        <section>
+            <h2>Knowing when not to act</h2>
+            <p>There are minimum run and rest times, a configurable changeover lockout between heating and cooling, a minimum interval between commands and rules governing when one mode can yield to the other. These are all dashboard settings.</p>
+            <p>When the controller sends a mode command, it waits for the Daikin to report the requested mode before treating the command as successful. That confirms the mode change, not necessarily that the unit is producing warm or cold air.</p>
+            <p>If someone changes the aircon by hand, the controller pauses and offers a Resume button. After a restart it works out where things stand before doing anything.</p>
+        </section>
+
+        <section>
+            <h2>How it's built</h2>
+            <p>A Home Assistant configuration is YAML with Jinja templates. This controller has around 6,400 lines of configuration, plus another 1,000 lines for the dashboard. Rather than maintaining all of that by hand, I use a Python generator of around 2,600 lines that produces both files. A new setting can be added in one place and carried through to the logic, dashboard and logging.</p>
+            <p>The code separates the inputs, calculations, decisions and actions.</p>
+        </section>
+
+        <figure class="shot">
+            <img src="/images/climate-architecture.webp?v=10" width="1600" height="800" loading="lazy" alt="Diagram of the controller: a Python generator produces the YAML package and the dashboard; inputs (House Schedule, room temperatures, outside and forecast, settings) feed calculations (the band, room targets, demand), then a state machine decides, and scripts act on the AirTouch and the Daikin. Logging and alerts run alongside.">
+            <figcaption>From the inputs to the Daikin, with the line counts from the generator.</figcaption>
+        </figure>
+
+        <section>
+            <p><strong>Facts and settings.</strong> The fixed equipment mapping describes which AirTouch zone belongs to which room and which entity represents the Daikin. Times, temperatures, margins and timers are Home Assistant helpers, configurable from the dashboard.</p>
+            <p><strong>Inputs.</strong> The House Schedule, room temperature sensors, outdoor temperature sensors or the weather service, and a forecast fetched every 30 minutes.</p>
+            <p><strong>Targets.</strong> Template sensors work out the band, then each room's temperature targets. They only calculate. They never act.</p>
+            <p><strong>Demand.</strong> One sensor sums it up: heat, cool, none, or fault when too many rooms have stopped reporting.</p>
+            <p><strong>Decision.</strong> A single automation works as a small state machine. It runs every minute and also re-evaluates whenever demand, enabled state, away mode, hold or climate phase changes. It checks its branches in order:</p>
+            <ol>
+                <li>Stop when heating is satisfied.</li>
+                <li>Stop when cooling is satisfied.</li>
+                <li>Stop on a fault.</li>
+                <li>Yield to the other operating mode.</li>
+                <li>Start heating or cooling.</li>
+            </ol>
+            <p>The stop and handover decisions are subject to the relevant timing rules. Starting is guarded by the configured minimum off time and changeover lockout. It writes a human-readable reason for its decision, such as "Idle: every room is inside its band".</p>
+            <p><strong>Actions.</strong> Separate scripts set the mode, apply temperature targets, manage zone airflow and set the fan. At a start, the zones go first and are checked, then the Daikin. Its own target is written last, because the AirTouch rejects one that sits on the wrong side of the rooms' targets.</p>
+            <p><strong>Logging.</strong> One script writes every log entry, and each entry carries the whole state at that moment: every room, every damper, the band, the timers and the settings. A separate Python script exports the entries into weekly files, so I can go back and see exactly what the controller saw.</p>
+        </section>
+
+        <section>
+            <h2>Testing before touching the hardware</h2>
+            <p>The tests run without Home Assistant. They stand in for its functions, then check that the YAML is valid with no duplicate keys, that every template parses, that entity references resolve against the expected configuration, and that decisions come out correctly across dozens of scenarios: starts, stops, handovers, restarts, faults and phase changes.</p>
+            <p>The current test suite passes 344 checks with no failures. Regenerating the configuration and dashboard also produces files identical to the installed versions. The tests can't reproduce Home Assistant's automation engine or the behaviour of the hardware.</p>
+            <p>The controller first ran in dry-run mode, logging what it would have done, before it was allowed to touch anything.</p>
+            <p>I used Claude Code as part of the development process, but testing against the real system was essential. Code can pass its tests and still behave unexpectedly when connected to physical hardware.</p>
+        </section>
+
+        <section>
+            <h2>What went wrong along the way</h2>
+            <p><strong>The first stop didn't stick.</strong> The controller turned the Daikin off and sent the zones their settings in the same moment. Auto On started it again within a second. Auto On is now off, and nothing is sent to the zones as part of the stop.</p>
+            <p><strong>Half a second at a phase change.</strong> When the phase changed, one room was briefly compared with the new phase's bias on the old band, which was enough to start 11 minutes of heating on a 17°C day. Decisions now wait for a configurable settling period after a phase change.</p>
+            <p><strong>Three days without cooling.</strong> In December the AirTouch ignored new setpoints for two rooms while the aircon was off. Every start was refused as "zones not ready", about 180 times, and nothing said so. A stale setpoint no longer blocks a start; the controller retries it while running. An unreachable zone, or one that hasn't switched on or off as required, still blocks the start. There's also a configurable alert when heating or cooling should be running and isn't.</p>
+            <p>It wasn't enough to check that commands succeeded; I needed to know when it should be running and isn't.</p>
+        </section>
+
+        <section>
+            <h2>Living with it</h2>
+            <p>I no longer spend my mornings adjusting air conditioning zones or have to think about switching between heating and cooling as the seasons change. Everyone keeps their own temperature preferences, and I can adjust the whole house from one setting or take over manually whenever I want.</p>
+            <p>There are still improvements to make, but the logs and analysis tools give me something to work with. I can look back at operating cycles, temperature changes, damper positions and estimated energy use. And when something goes wrong, I have a record of what the controller saw and why it did what it did.</p>
+            <div class="stack">
+                <span class="tag">Home Assistant</span>
+                <span class="tag">Python</span>
+                <span class="tag">YAML</span>
+                <span class="tag">Jinja</span>
+                <span class="tag">Daikin</span>
+                <span class="tag">AirTouch 5</span>
+                <span class="tag">Claude Code</span>
+            </div>
+        </section>
+
+        <div class="callout">
+            <p>The control logic was the easy part. Most of the work was finding out what the hardware really reports, and making sure that when it misbehaves, something says so.</p>
+        </div>
+
+        <section>
+            <p>Keen to compare notes if you're automating something similar. <a class="inline-link" href="mailto:daniel@horderns.com">Email me</a> or find me on <a class="inline-link" href="https://linkedin.com/in/danielhordern" target="_blank" rel="noopener">LinkedIn</a>.</p>
+        </section>
+    </article>
+
+    <footer class="footer">
+        <span class="footer-copy">&copy; 2026 Daniel Hordern · horderns.com</span>
+        <div class="footer-links">
+            <a class="footer-link" href="/">home</a>
+            <a class="footer-link" href="mailto:daniel@horderns.com">daniel@horderns.com</a>
+            <a class="footer-link" href="https://linkedin.com/in/danielhordern" target="_blank" rel="noopener">linkedin</a>
+        </div>
+    </footer>
+
+</div>
+</body>
+</html>
