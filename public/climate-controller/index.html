@@ -3,9 +3,9 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>One Daikin, ten zones, and a controller I built myself · horderns.com</title>
+    <title>One Daikin, ten zones and a house that can't agree on temperature · horderns.com</title>
     <meta name="description" content="A Home Assistant controller for our ducted Daikin and its ten AirTouch zones: a state machine, a Python generator, offline tests, and what went wrong along the way." />
-    <meta property="og:title" content="One Daikin, ten zones, and a controller I built myself" />
+    <meta property="og:title" content="One Daikin, ten zones and a house that can't agree on temperature" />
     <meta property="og:description" content="A Home Assistant controller for our ducted Daikin and its ten AirTouch zones: a state machine, a Python generator, offline tests, and what went wrong along the way." />
     <meta property="og:url" content="https://horderns.com/climate-controller/" />
     <meta property="og:type" content="article" />
@@ -15,7 +15,7 @@
     <meta property="og:image:height" content="1000" />
     <meta property="og:image:alt" content="A hand-drawn floor plan with warm and cool air flowing from one ducted unit into different rooms." />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="One Daikin, ten zones, and a controller I built myself" />
+    <meta name="twitter:title" content="One Daikin, ten zones and a house that can't agree on temperature" />
     <meta name="twitter:description" content="A Home Assistant controller for our ducted Daikin and its ten AirTouch zones: a state machine, a Python generator, offline tests, and what went wrong along the way." />
     <meta name="twitter:image" content="https://horderns.com/images/climate-share.jpg?v=10" />
     <meta name="twitter:image:alt" content="A hand-drawn floor plan with warm and cool air flowing from one ducted unit into different rooms." />
@@ -37,14 +37,14 @@
 
     <header>
         <span class="kicker">Home Assistant · 2026</span>
-        <h1>One Daikin, ten zones, and a controller I built myself<span class="dot">.</span></h1>
-        <p class="lede">Ten zones, one ducted Daikin and a house full of different opinions about temperature.</p>
+        <h1>One Daikin, ten zones and a house that can't agree on temperature<span class="dot">.</span></h1>
+        <p class="lede">Using Home Assistant, Python and a state machine to automate our home's heating and cooling.</p>
     </header>
 
     <article>
         <section>
-            <p>It's all controlled through an AirTouch 5. Getting every room comfortable meant adjusting the zones over and over, many times a day.</p>
-            <p>So I built my own controller in Home Assistant. It chooses between heating and cooling, manages individual room temperatures across ten zones and writes down why it makes each decision. It's been running the house since October.</p>
+            <p>Our ducted Daikin is controlled through an AirTouch 5. Getting every room comfortable meant adjusting the zones over and over throughout the day.</p>
+            <p>So I wrote a controller for it in Home Assistant. It chooses between heating and cooling, manages individual room temperatures across ten zones and writes down why it makes each decision. It's been running the house since October.</p>
         </section>
 
         <figure class="shot shot-narrow">
@@ -67,7 +67,7 @@
         </section>
 
         <section>
-            <h2>Building on something I'd already developed</h2>
+            <h2>Building on the House Schedule</h2>
             <p>My Home Assistant setup started with dashboards, timers and individual automations. I hadn't intended to build a framework, but over time it evolved into one.</p>
             <p>Part of that is my House Schedule, which has six stages: Early Morning, Morning, Day, Evening, Night and Sleep. Transitions follow the clock, the sun and our Good Morning and Good Night routines.</p>
             <p>The climate controller follows the house stage, with Evening and Night sharing a temperature profile. The house already knew what part of the day it was in. I just needed to define what that meant for heating and cooling.</p>
@@ -90,7 +90,7 @@
 
         <section>
             <h2>How it's built</h2>
-            <p>I built it the way I'd approach a business system: one source of truth, tests before go-live, a dry run, and logs for when something goes wrong.</p>
+            <p>I treated it like a business system: one source of truth, tests before go-live, a dry run, and logs for when something goes wrong.</p>
             <p>A Python generator of around 2,600 lines produces about 7,400 lines of YAML for the controller and its dashboard. A new setting can be added in one place and carried through to the logic, dashboard and logging.</p>
             <p>The code separates the thinking from the doing.</p>
         </section>
